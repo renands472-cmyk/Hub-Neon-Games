@@ -35,12 +35,13 @@ jobs:
           echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin:/usr/local/lib/android/sdk/platform-tools" >> $GITHUB_PATH
           yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk --licenses >/dev/null 2>&1 || true
 
-      - name: Initialize Capacitor and Android project
+      - name: Initialize Capacitor and fullscreen Android theme
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Neon Games" "com.renands472.neongames" --web-dir www
           npx cap add android
+          python3 -c "p=\"android/app/src/main/res/values/styles.xml\"; s=open(p).read(); open(p,\"w\").write(s.replace(\"</style>\", \"<item name=\\\"android:windowFullscreen\\\">true</item><item name=\\\"android:windowLayoutInDisplayCutoutMode\\\">shortEdges</item><item name=\\\"android:statusBarColor\\\">@android:color/transparent</item><item name=\\\"android:navigationBarColor\\\">@android:color/transparent</item></style>\", 1)) if \"windowLayoutInDisplayCutoutMode\" not in s else None"
           npx cap sync android
 
       - name: Build Debug APK
