@@ -238,9 +238,7 @@
     }
     .stat-card .s-val { font-size: 22px; font-weight: 900; color: var(--primary); }
     .stat-card .s-lbl { font-size: 10px; letter-spacing: 1.5px; color: #94a3b8; margin-top: 2px; }
-  
-html,body{width:100vw;height:100dvh;min-height:100%;overflow:hidden;position:fixed;inset:0}canvas#main-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
-</style>
+  </style>
 </head>
 <body>
   <canvas id="main-canvas"></canvas>
@@ -1038,12 +1036,6 @@ html,body{width:100vw;height:100dvh;min-height:100%;overflow:hidden;position:fix
         if (activeGame && activeGame.onResize) activeGame.onResize();
       }
       window.addEventListener('resize', resizeCanvas);
-function enterFullscreen(){const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen){el.requestFullscreen().catch(()=>{})}}
-document.addEventListener("pointerdown",enterFullscreen);
-window.addEventListener("orientationchange",()=>{if(typeof resizeCanvas==="function"){resizeCanvas();setTimeout(resizeCanvas,150);setTimeout(resizeCanvas,400)}});
-
-function requestFullscreenSafe(){const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen){el.requestFullscreen().catch(()=>{})}}document.addEventListener("pointerdown",requestFullscreenSafe);window.addEventListener("orientationchange",()=>{resizeCanvas();setTimeout(resizeCanvas,120);setTimeout(resizeCanvas,350)});
-
 
       const bgParticles = Array.from({ length: 85 }, () => ({
         x: Math.random(), y: Math.random(), z: Math.random() * 1 + 0.2, r: Math.random() * 2.5 + 1, phase: Math.random() * Math.PI * 2
@@ -2654,64 +2646,11 @@ function requestFullscreenSafe(){const el=document.documentElement;if(!document.
     })();
   </script>
 
-<style id="force-fullscreen-fix">
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    overflow: hidden !important;
-    position: fixed !important;
-    inset: 0 !important;
-    background: #05050a !important;
-  }
-  canvas, #main-canvas {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    display: block !important;
-  }
-</style>
-<script id="force-resize-fix">
-  (function() {
-    function syncScreen() {
-      const w = Math.max(window.innerWidth, document.documentElement.clientWidth || 0);
-      const h = Math.max(window.innerHeight, document.documentElement.clientHeight || 0);
-      document.documentElement.style.width = w + "px";
-      document.documentElement.style.height = h + "px";
-      document.body.style.width = w + "px";
-      document.body.style.height = h + "px";
-      if (typeof resizeCanvas === "function") {
-        resizeCanvas();
-      } else {
-        const c = document.querySelector("canvas");
-        if (c) {
-          const dpr = window.devicePixelRatio || 1;
-          c.width = Math.floor(w * dpr);
-          c.height = Math.floor(h * dpr);
-        }
-      }
-    }
-    window.addEventListener("resize", syncScreen);
-    window.addEventListener("orientationchange", () => {
-      syncScreen();
-      setTimeout(syncScreen, 100);
-      setTimeout(syncScreen, 300);
-      setTimeout(syncScreen, 600);
-    });
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", syncScreen);
-    }
-    new ResizeObserver(syncScreen).observe(document.documentElement);
-    window.addEventListener("load", () => {
-      syncScreen();
-      setTimeout(syncScreen, 250);
-    });
-  })();
+<script id="safe-orientation-fix">
+  window.addEventListener("orientationchange", function() {
+    setTimeout(function() { window.dispatchEvent(new Event("resize")); }, 150);
+    setTimeout(function() { window.dispatchEvent(new Event("resize")); }, 400);
+  });
 </script>
 
 </body>
