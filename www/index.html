@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NEON GAMES - ARCADE HUB</title>
   <!-- PeerJS via CDN para Multiplayer P2P direto entre dispositivos sem servidor -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -2653,5 +2653,66 @@ function requestFullscreenSafe(){const el=document.documentElement;if(!document.
       requestAnimationFrame(mainLoop);
     })();
   </script>
+
+<style id="force-fullscreen-fix">
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    position: fixed !important;
+    inset: 0 !important;
+    background: #05050a !important;
+  }
+  canvas, #main-canvas {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    display: block !important;
+  }
+</style>
+<script id="force-resize-fix">
+  (function() {
+    function syncScreen() {
+      const w = Math.max(window.innerWidth, document.documentElement.clientWidth || 0);
+      const h = Math.max(window.innerHeight, document.documentElement.clientHeight || 0);
+      document.documentElement.style.width = w + "px";
+      document.documentElement.style.height = h + "px";
+      document.body.style.width = w + "px";
+      document.body.style.height = h + "px";
+      if (typeof resizeCanvas === "function") {
+        resizeCanvas();
+      } else {
+        const c = document.querySelector("canvas");
+        if (c) {
+          const dpr = window.devicePixelRatio || 1;
+          c.width = Math.floor(w * dpr);
+          c.height = Math.floor(h * dpr);
+        }
+      }
+    }
+    window.addEventListener("resize", syncScreen);
+    window.addEventListener("orientationchange", () => {
+      syncScreen();
+      setTimeout(syncScreen, 100);
+      setTimeout(syncScreen, 300);
+      setTimeout(syncScreen, 600);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncScreen);
+    }
+    new ResizeObserver(syncScreen).observe(document.documentElement);
+    window.addEventListener("load", () => {
+      syncScreen();
+      setTimeout(syncScreen, 250);
+    });
+  })();
+</script>
+
 </body>
 </html>
