@@ -116,7 +116,6 @@ public class MainActivity extends BridgeActivity {{
         f.write(java_code)
     print("PATCHED_MAIN_ACTIVITY:", mp)
 
-# Aplicar icone personalizado a partir de assets/icon.*
 icon_candidates = sorted(glob.glob("assets/icon.*"))
 if icon_candidates:
     from PIL import Image, ImageDraw
@@ -128,7 +127,7 @@ if icon_candidates:
     top = (img.height - side) // 2
     img = img.crop((left, top, left + side, top + side))
 
-    r, g, b, _ = img.getpixel((0, 0))
+    r, g, b, _ = img.getpixel((2, 2))
     bg_hex = f"#{r:02X}{g:02X}{b:02X}"
     resample = getattr(Image, "Resampling", Image).LANCZOS
 
@@ -154,8 +153,13 @@ if icon_candidates:
         round_icon.paste(legacy, (0, 0), mask)
         round_icon.save(os.path.join(d_path, "ic_launcher_round.png"), "PNG")
 
-        fg = img.resize((fg_size, fg_size), resample)
-        fg.save(os.path.join(d_path, "ic_launcher_foreground.png"), "PNG")
+        # Margem segura (76%) para o launcher do Android nao cortar o texto nem os aneis neon
+        fg_canvas = Image.new("RGBA", (fg_size, fg_size), (r, g, b, 255))
+        inner_size = int(fg_size * 0.76)
+        inner = img.resize((inner_size, inner_size), resample)
+        offset = (fg_size - inner_size) // 2
+        fg_canvas.paste(inner, (offset, offset), inner)
+        fg_canvas.save(os.path.join(d_path, "ic_launcher_foreground.png"), "PNG")
 
     with open(os.path.join(res_dir, "values", "ic_launcher_bg.xml"), "w", encoding="utf-8") as f:
         f.write(
