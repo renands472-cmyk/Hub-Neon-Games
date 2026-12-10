@@ -116,4 +116,69 @@ public class MainActivity extends BridgeActivity {{
         f.write(java_code)
     print("PATCHED_MAIN_ACTIVITY:", mp)
 
+# Aplicar icone personalizado a partir de assets/icon.*
+icon_candidates = sorted(glob.glob("assets/icon.*"))
+if icon_candidates:
+    from PIL import Image, ImageDraw
+
+    icon_path = icon_candidates[0]
+    img = Image.open(icon_path).convert("RGBA")
+    side = min(img.size)
+    left = (img.width - side) // 2
+    top = (img.height - side) // 2
+    img = img.crop((left, top, left + side, top + side))
+
+    r, g, b, _ = img.getpixel((0, 0))
+    bg_hex = f"#{r:02X}{g:02X}{b:02X}"
+    resample = getattr(Image, "Resampling", Image).LANCZOS
+
+    res_dir = "android/app/src/main/res"
+    densities = {
+        "mdpi": (48, 108),
+        "hdpi": (72, 162),
+        "xhdpi": (96, 216),
+        "xxhdpi": (144, 324),
+        "xxxhdpi": (192, 432),
+    }
+
+    for density, (legacy_size, fg_size) in densities.items():
+        d_path = os.path.join(res_dir, f"mipmap-{density}")
+        os.makedirs(d_path, exist_ok=True)
+
+        legacy = img.resize((legacy_size, legacy_size), resample)
+        legacy.save(os.path.join(d_path, "ic_launcher.png"), "PNG")
+
+        mask = Image.new("L", (legacy_size, legacy_size), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, legacy_size - 1, legacy_size - 1), fill=255)
+        round_icon = Image.new("RGBA", (legacy_size, legacy_size), (0, 0, 0, 0))
+        round_icon.paste(legacy, (0, 0), mask)
+        round_icon.save(os.path.join(d_path, "ic_launcher_round.png"), "PNG")
+
+        fg = img.resize((fg_size, fg_size), resample)
+        fg.save(os.path.join(d_path, "ic_launcher_foreground.png"), "PNG")
+
+    with open(os.path.join(res_dir, "values", "ic_launcher_bg.xml"), "w", encoding="utf-8") as f:
+        f.write(
+            f'<?xml version="1.0" encoding="utf-8"?>\n'
+            f'<resources>\n'
+            f'  <color name="ic_launcher_bg">{bg_hex}</color>\n'
+            f'</resources>\n'
+        )
+
+    anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
+    os.makedirs(anydpi_dir, exist_ok=True)
+    adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/ic_launcher_bg"/>
+  <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+"""
+    for xml_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+        with open(os.path.join(anydpi_dir, xml_name), "w", encoding="utf-8") as f:
+            f.write(adaptive_xml)
+
+    print("PATCHED_ICON:", icon_path, "BG:", bg_hex)
+else:
+    print("NO_CUSTOM_ICON_FOUND")
+
 print("ANDROID_PATCH_OK")
