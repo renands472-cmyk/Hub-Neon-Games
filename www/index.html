@@ -17,17 +17,17 @@
   <!-- PeerJS via CDN para Multiplayer P2P direto entre dispositivos sem servidor -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     :root {
       --primary: #00f3ff;
       --secondary: #ec4899;
       --accent: #facc15;
       --bg-dark: #050410;
-      --glass: rgba(12, 10, 28, 0.65);
-      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass: rgba(12, 10, 28, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
     }
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
+      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
       background: var(--bg-dark); color: #fff;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       touch-action: none;
@@ -36,204 +36,292 @@
       position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
     }
 
-    /* HUD IN-GAME MINIMALISTA */
+    /* ==================== HUD IN-GAME (ZERO SOBREPOSIÇÃO) ==================== */
     #game-hud {
       position: fixed; top: 0; left: 0; width: 100%;
-      padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
-      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+      display: grid; grid-template-columns: minmax(72px, auto) 1fr minmax(72px, auto);
+      align-items: start; gap: 6px;
       pointer-events: none; z-index: 15; transition: opacity 0.25s ease;
     }
     #game-hud.hidden { opacity: 0; pointer-events: none; }
-    .hud-group { display: flex; flex-direction: column; gap: 1px; background: rgba(6, 5, 18, 0.55); padding: 6px 12px; border-radius: 14px; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1); }
-    .hud-label { font-size: 9px; font-weight: 800; letter-spacing: 1.8px; color: rgba(255, 255, 255, 0.65); text-transform: uppercase; }
-    .hud-value { font-size: clamp(20px, 3.5vw, 28px); font-weight: 900; text-shadow: 0 0 14px var(--primary); line-height: 1.05; }
-    .hud-center { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: auto; }
-    #hud-badge {
-      background: rgba(10, 9, 26, 0.78); border: 1px solid var(--primary);
-      padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
-      box-shadow: 0 0 12px rgba(0, 243, 255, 0.3); backdrop-filter: blur(8px);
+    .hud-group {
+      display: flex; flex-direction: column; gap: 1px;
+      background: rgba(6, 5, 18, 0.68); padding: 5px 10px; border-radius: 12px;
+      backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.12);
+      min-width: 0;
     }
-    .hud-actions { display: flex; gap: 6px; }
+    .hud-label { font-size: 8.5px; font-weight: 800; letter-spacing: 1.2px; color: rgba(255, 255, 255, 0.68); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-value { font-size: clamp(17px, 3.8vw, 26px); font-weight: 900; text-shadow: 0 0 12px var(--primary); line-height: 1.05; }
+    .hud-center { display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: auto; min-width: 0; }
+    #hud-badge {
+      background: rgba(10, 9, 26, 0.82); border: 1px solid var(--primary);
+      padding: 3px 10px; border-radius: 20px; font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px;
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.28); backdrop-filter: blur(8px);
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hud-actions { display: flex; gap: 5px; flex-wrap: nowrap; justify-content: center; }
     .hud-btn {
-      pointer-events: auto; background: rgba(10, 9, 26, 0.78); border: 1px solid rgba(255,255,255,0.22);
-      color: #fff; padding: 5px 11px; border-radius: 14px; font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      pointer-events: auto; background: rgba(10, 9, 26, 0.84); border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; padding: 5px 9px; border-radius: 12px; font-size: 11px; font-weight: 800; letter-spacing: 0.6px;
       cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.12s, border-color 0.2s;
+      white-space: nowrap; line-height: 1.1;
     }
     .hud-btn:hover { border-color: var(--primary); }
-    .hud-btn:active { transform: scale(0.94); }
+    .hud-btn:active { transform: scale(0.93); }
 
-    /* HUB PRINCIPAL CLEAN */
+    /* ==================== HUB PRINCIPAL ESTILO ARCADE / SUBWAY SURFERS ==================== */
     .screen-layer {
-      position: fixed; inset: 0; z-index: 20;
-      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-      background: radial-gradient(circle at 50% 42%, rgba(12, 9, 30, 0.25) 0%, rgba(4, 3, 12, 0.78) 100%);
+      position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; z-index: 20;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      background: radial-gradient(circle at 50% 42%, rgba(12, 9, 30, 0.2) 0%, rgba(4, 3, 12, 0.74) 100%);
       transition: opacity 0.28s ease, transform 0.28s ease;
-      overflow-y: auto;
+      overflow: hidden;
     }
     .screen-layer.hidden { opacity: 0; pointer-events: none; transform: scale(1.02); }
 
-    /* TOP BAR ULTRA CLEAN */
+    /* ZONA 1: TOP BAR LIMPA (PERFIL/MOEDAS À ESQUERDA + UTILITÁRIOS À DIREITA) */
     .hub-topbar {
-      width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      width: 100%; max-width: 920px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      min-height: 40px;
     }
-    .brand-logo {
-      font-size: clamp(20px, 3.6vw, 28px); font-weight: 900; letter-spacing: 4px;
-      background: linear-gradient(90deg, #00f3ff, #ec4899);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .top-profile {
+      display: flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 1;
     }
-    .topbar-controls { display: flex; gap: 8px; align-items: center; }
+    .level-chip {
+      display: flex; flex-direction: column; gap: 3px;
+      background: var(--glass); border: 1.5px solid var(--primary); color: #fff;
+      padding: 5px 10px; border-radius: 14px; cursor: pointer;
+      backdrop-filter: blur(12px); min-width: 68px;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 28%, transparent);
+      transition: transform 0.14s ease;
+    }
+    .level-chip:active { transform: scale(0.95); }
+    .level-chip-top { font-size: 11px; font-weight: 900; letter-spacing: 0.6px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .mini-xp { width: 100%; height: 4px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
+    .mini-xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s ease; }
+
+    .shards-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--glass); border: 1.5px solid var(--accent); color: #fff;
+      padding: 6px 8px 6px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 900;
+      cursor: pointer; backdrop-filter: blur(12px); white-space: nowrap;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+      transition: transform 0.14s ease;
+    }
+    .shards-chip:active { transform: scale(0.95); }
+    .shards-plus {
+      width: 19px; height: 19px; border-radius: 50%;
+      background: linear-gradient(135deg, #34d399, #00f3ff); color: #041510;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900; line-height: 1;
+    }
+
+    .topbar-controls { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .icon-btn {
       background: var(--glass); border: 1px solid var(--glass-border); color: #fff;
-      width: 40px; height: 40px; border-radius: 50%; font-size: 16px;
+      width: 38px; height: 38px; border-radius: 50%; font-size: 16px;
       cursor: pointer; backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center;
-      transition: all 0.16s ease;
+      transition: all 0.16s ease; flex-shrink: 0;
     }
-    .icon-btn:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 0 14px rgba(0, 243, 255, 0.35); }
-    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: 0 0 14px rgba(0, 243, 255, 0.35); }
+    .icon-btn:active { transform: scale(0.93); }
 
-    /* ÁREA CENTRAL CLEAN (CARROSSEL HORIZONTAL DE JOGOS + CARTÃO HERO) */
+    /* ZONA 2: PALCO CENTRAL (LOGO + SELETOR DE JOGO EM LINHA ÚNICA + CARTÃO DE JOGAR) */
     .hub-center {
-      width: 100%; max-width: 780px; display: flex; flex-direction: column; align-items: center; gap: 18px; margin: auto 0;
+      width: 100%; max-width: 780px; margin: 0 auto;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; min-height: 0; width: 100%;
+    }
+    .hub-brand-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
+    }
+    .brand-logo {
+      font-size: clamp(22px, 6vw, 34px); font-weight: 900; letter-spacing: 4px; line-height: 1;
+      background: linear-gradient(90deg, var(--primary), #ffffff 50%, var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px color-mix(in srgb, var(--primary) 45%, transparent));
     }
 
-    /* PÍLULAS DE JOGOS COMPACTAS */
-    .games-strip {
-      width: 100%; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+    /* SELETOR DE JOGOS EM FAIXA HORIZONTAL ÚNICA (NUNCA EMPILHA POR CIMA) */
+    .games-strip-wrap {
+      width: 100%; max-width: 680px;
+      display: flex; align-items: center; justify-content: center;
     }
+    .games-strip {
+      width: 100%; display: flex; justify-content: safe center; gap: 8px;
+      flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x;
+      scroll-snap-type: x proximity;
+    }
+    .games-strip::-webkit-scrollbar { display: none; }
     .game-pill {
+      flex: 0 0 auto; scroll-snap-align: center;
       background: var(--glass); border: 1.5px solid var(--glass-border);
-      border-radius: 16px; padding: 10px 16px; cursor: pointer;
-      backdrop-filter: blur(12px); transition: all 0.2s ease;
-      display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.75);
-      font-size: 13px; font-weight: 800; letter-spacing: 0.8px;
+      border-radius: 14px; padding: 8px 13px; cursor: pointer;
+      backdrop-filter: blur(12px); transition: all 0.18s ease;
+      display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.78);
+      font-size: 12px; font-weight: 800; letter-spacing: 0.5px; white-space: nowrap;
     }
     .game-pill:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
     .game-pill.selected {
-      background: rgba(18, 16, 42, 0.88);
-      border-color: var(--pill-color, #00f3ff);
+      background: rgba(18, 16, 44, 0.92);
+      border-color: var(--pill-color, var(--primary));
       color: #fff;
-      box-shadow: 0 0 22px color-mix(in srgb, var(--pill-color, #00f3ff) 45%, transparent);
-      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--pill-color, var(--primary)) 45%, transparent);
     }
-    .pill-icon { font-size: 17px; }
+    .pill-icon { font-size: 15px; line-height: 1; }
 
-    /* HERO CARD DO JOGO SELECIONADO */
+    /* CARTÃO CENTRAL DO JOGO SELECIONADO (FOCO TOTAL EM JOGAR) */
     .hero-card {
-      width: 100%; max-width: 560px; background: rgba(10, 9, 26, 0.78);
-      border: 1.5px solid var(--primary); border-radius: 28px; padding: 26px 24px;
-      backdrop-filter: blur(18px); box-shadow: 0 18px 48px rgba(0,0,0,0.65), 0 0 32px rgba(0, 243, 255, 0.18);
-      display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+      width: 100%; max-width: 480px; background: rgba(10, 9, 26, 0.8);
+      border: 1.5px solid var(--primary); border-radius: 24px; padding: 18px 18px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.6), 0 0 28px color-mix(in srgb, var(--primary) 22%, transparent);
+      display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
     }
+    .hero-header-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .nav-arrow {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; font-size: 18px; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .nav-arrow:hover { border-color: var(--primary); background: rgba(0,243,255,0.16); }
+    .nav-arrow:active { transform: scale(0.92); }
+    .hero-title-group { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .hero-title {
-      font-size: clamp(26px, 5vw, 38px); font-weight: 900; letter-spacing: 3px; color: #fff; line-height: 1.1;
+      font-size: clamp(20px, 5.2vw, 32px); font-weight: 900; letter-spacing: 2px; color: #fff; line-height: 1.1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
     .hero-desc {
-      font-size: 13px; color: #cbd5e1; line-height: 1.5; max-width: 440px;
+      font-size: 12.5px; color: #cbd5e1; line-height: 1.4; max-width: 380px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .hero-stats {
-      display: flex; align-items: center; gap: 16px; font-size: 12px; font-weight: 800; color: #94a3b8;
-      background: rgba(255,255,255,0.04); padding: 6px 16px; border-radius: 20px;
+      display: inline-flex; align-items: center; gap: 12px; font-size: 11.5px; font-weight: 800; color: #94a3b8;
+      background: rgba(255,255,255,0.05); padding: 5px 14px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
     }
     .hero-stats strong { color: #fff; }
 
-    /* BOTÕES PRINCIPAIS CLEAN */
+    /* BOTÕES PRINCIPAIS DE AÇÃO (ESTILO JOGAR EM DESTAQUE) */
     .primary-actions {
-      width: 100%; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+      width: 100%; display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px;
     }
     .btn-play {
-      flex: 1; min-width: 160px; max-width: 220px; padding: 15px 24px;
-      font-size: 14px; font-weight: 900; letter-spacing: 2px; color: #050410;
-      background: linear-gradient(90deg, var(--primary), var(--secondary)); border: none; border-radius: 50px;
-      cursor: pointer; box-shadow: 0 0 24px rgba(0, 243, 255, 0.5); transition: transform 0.14s, filter 0.2s;
+      width: 100%; padding: 14px 16px;
+      font-size: 14.5px; font-weight: 900; letter-spacing: 1.8px; color: #050410;
+      background: linear-gradient(90deg, var(--primary), var(--secondary)); border: none; border-radius: 16px;
+      cursor: pointer; box-shadow: 0 6px 22px color-mix(in srgb, var(--primary) 45%, transparent);
+      transition: transform 0.14s, filter 0.2s; white-space: nowrap;
     }
     .btn-play:hover { filter: brightness(1.1); }
     .btn-play:active { transform: scale(0.96); }
 
     .btn-2p {
-      flex: 1; min-width: 160px; max-width: 220px; padding: 15px 22px;
-      font-size: 13px; font-weight: 900; letter-spacing: 1.5px; color: #fff;
-      background: rgba(236, 72, 153, 0.18); border: 1.5px solid #ec4899; border-radius: 50px;
-      cursor: pointer; box-shadow: 0 0 18px rgba(236, 72, 153, 0.28); transition: all 0.14s;
+      width: 100%; padding: 14px 10px;
+      font-size: 12.5px; font-weight: 900; letter-spacing: 1px; color: #fff;
+      background: rgba(236, 72, 153, 0.2); border: 1.5px solid var(--secondary); border-radius: 16px;
+      cursor: pointer; box-shadow: 0 4px 16px rgba(236, 72, 153, 0.25);
+      transition: all 0.14s; white-space: nowrap;
     }
-    .btn-2p:hover { background: rgba(236, 72, 153, 0.32); }
+    .btn-2p:hover { background: rgba(236, 72, 153, 0.34); }
     .btn-2p:active { transform: scale(0.96); }
 
-    .secondary-actions {
-      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
-    }
+    .resume-row { width: 100%; display: flex; justify-content: center; }
     .btn-ghost {
-      padding: 9px 16px; font-size: 11.5px; font-weight: 800; letter-spacing: 1.2px; color: #cbd5e1;
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 50px;
-      cursor: pointer; transition: all 0.14s;
+      padding: 8px 14px; font-size: 11.5px; font-weight: 800; letter-spacing: 1px; color: #cbd5e1;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 50px;
+      cursor: pointer; transition: all 0.14s; white-space: nowrap;
     }
-    .btn-ghost:hover { border-color: var(--primary); color: #fff; background: rgba(255,255,255,0.12); }
+    .btn-ghost:hover { border-color: var(--primary); color: #fff; background: rgba(255,255,255,0.13); }
 
-    /* INDICADOR VISUAL CLARO DE ORIENTAÇÃO VERTICAL & HORIZONTAL */
-    .orientation-badge {
-      display: inline-flex; align-items: center; gap: 10px;
-      background: rgba(12, 10, 30, 0.72); border: 1px solid rgba(0, 243, 255, 0.32);
-      padding: 8px 18px; border-radius: 50px; backdrop-filter: blur(10px);
-      font-size: 11.5px; font-weight: 800; letter-spacing: 1px; color: #e2e8f0;
+    /* ZONA 3: DOCK INFERIOR ESTILO SUBWAY SURFERS (LOJA, SKINS, DIÁRIAS, MÚSICAS, PLACAR) */
+    .hub-dock {
+      width: 100%; max-width: 560px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+      background: rgba(10, 9, 26, 0.86); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px; padding: 6px; backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
-    .phone-icons {
-      display: inline-flex; align-items: center; gap: 5px;
+    .dock-btn {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 8px 4px; border-radius: 14px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      color: #e2e8f0; cursor: pointer; transition: all 0.15s ease; min-width: 0;
     }
-    .phone-v {
-      width: 11px; height: 18px; border: 1.8px solid #00f3ff; border-radius: 2.5px;
-      box-shadow: 0 0 8px rgba(0,243,255,0.5); position: relative;
+    .dock-btn:hover { background: rgba(255,255,255,0.11); border-color: var(--primary); color: #fff; }
+    .dock-btn:active { transform: scale(0.94); }
+    .dock-icon { font-size: 20px; line-height: 1; }
+    .dock-label {
+      font-size: 9.5px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
-    .phone-v::after {
-      content: ''; position: absolute; bottom: 1.5px; left: 50%; transform: translateX(-50%);
-      width: 3px; height: 1.5px; background: #00f3ff;
+    .dock-btn.featured {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(236, 72, 153, 0.28));
+      border: 1.5px solid var(--accent); color: #fff;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.28);
     }
-    .phone-h {
-      width: 18px; height: 11px; border: 1.8px solid #ec4899; border-radius: 2.5px;
-      box-shadow: 0 0 8px rgba(236,72,153,0.5); position: relative;
+    .dock-badge {
+      position: absolute; top: 5px; right: 7px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #ff2e63; box-shadow: 0 0 8px #ff2e63;
+      border: 1.5px solid #0a091a; display: none;
     }
-    .phone-h::after {
-      content: ''; position: absolute; right: 1.5px; top: 50%; transform: translateY(-50%);
-      width: 1.5px; height: 3px; background: #ec4899;
+    .dock-badge.show { display: block; animation: pulseDot 1.3s infinite; }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.28); }
     }
 
-    /* MODAIS (PLACAR, HISTÓRICO, CONFIGURAÇÕES, MULTIPLAYER 2P, GAME OVER) */
+    /* ==================== MODAIS (LOJA, PLACAR, CONFIGS, 2P, GAME OVER) ==================== */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 40;
       background: rgba(4, 3, 12, 0.84); backdrop-filter: blur(14px);
-      display: flex; justify-content: center; align-items: center; padding: 16px;
+      display: flex; justify-content: center; align-items: center; padding: 14px;
     }
     .modal-backdrop.hidden { display: none; }
     .modal-box {
-      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
-      background: #0c0a20; border: 1.5px solid var(--primary); border-radius: 24px;
-      padding: 24px; box-shadow: 0 0 40px rgba(0, 243, 255, 0.28);
-      display: flex; flex-direction: column; gap: 16px;
+      width: 100%; max-width: 490px; max-height: 86dvh; overflow-y: auto;
+      background: #0c0a20; border: 1.5px solid var(--primary); border-radius: 22px;
+      padding: 20px; box-shadow: 0 0 40px rgba(0, 243, 255, 0.28);
+      display: flex; flex-direction: column; gap: 14px;
+      touch-action: pan-y; -webkit-overflow-scrolling: touch;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; }
-    .modal-title { font-size: 18px; font-weight: 900; letter-spacing: 2px; color: var(--primary); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; gap: 8px; }
+    .modal-title { font-size: 16.5px; font-weight: 900; letter-spacing: 1.6px; color: var(--primary); }
     .close-btn {
-      background: rgba(255,255,255,0.1); border: none; color: #fff; width: 32px; height: 32px;
+      background: rgba(255,255,255,0.1); border: none; color: #fff; width: 32px; height: 32px; flex-shrink: 0;
       border-radius: 50%; font-size: 15px; font-weight: 900; cursor: pointer;
     }
-    .tabs { display: flex; gap: 8px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; padding-bottom: 2px; }
+    .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      flex: 1; padding: 9px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.04); color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer;
+      flex: 1 0 auto; padding: 8px 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
     .tab-btn.active { background: var(--primary); color: #050410; border-color: var(--primary); }
-    .list-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .list-table th { text-align: left; font-size: 10px; letter-spacing: 1.5px; color: #94a3b8; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-    .list-table td { padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .list-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .list-table th { text-align: left; font-size: 10px; letter-spacing: 1.2px; color: #94a3b8; padding: 6px 6px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .list-table td { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .setting-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
       padding: 10px 12px; background: rgba(255,255,255,0.04); border-radius: 14px;
     }
-    .setting-info { display: flex; flex-direction: column; gap: 2px; }
-    .setting-name { font-size: 13.5px; font-weight: 800; color: #fff; }
+    .setting-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .setting-name { font-size: 13px; font-weight: 800; color: #fff; }
     .setting-hint { font-size: 11px; color: #94a3b8; }
     select.neon-select, input[type="range"].neon-range, input[type="text"].neon-input {
       background: #151234; color: #fff; border: 1px solid var(--primary); border-radius: 10px;
-      padding: 8px 12px; font-size: 13px; font-weight: 800; outline: none;
+      padding: 7px 10px; font-size: 12.5px; font-weight: 800; outline: none; max-width: 170px;
     }
     input[type="text"].neon-input { text-transform: uppercase; letter-spacing: 3px; text-align: center; font-size: 18px; width: 140px; }
     .room-code-box {
@@ -248,26 +336,13 @@
     }
     .stat-card .s-val { font-size: 22px; font-weight: 900; color: var(--primary); }
     .stat-card .s-lbl { font-size: 10px; letter-spacing: 1.5px; color: #94a3b8; margin-top: 2px; }
-    /* PROGRESSÃO, LOJA, RECOMPENSAS E TELA CHEIA WEB APP */
-    .action-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; width: 100%; }
-    .prog-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: var(--glass); border: 1.5px solid var(--primary); color: #fff;
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 900;
-      cursor: pointer; backdrop-filter: blur(12px); position: relative;
-      box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 35%, transparent);
-      transition: transform 0.14s ease, border-color 0.2s ease;
-    }
-    .prog-pill:hover { transform: translateY(-1px); border-color: var(--secondary); }
-    .prog-pill:active { transform: scale(0.95); }
-    .prog-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #ff2e63;
-      box-shadow: 0 0 8px #ff2e63; display: none;
-    }
-    .prog-dot.show { display: inline-block; }
+
+    /* COMPONENTES DA LOJA E PROGRESSÃO */
+    .action-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+    .action-row .btn-play { max-width: 210px; flex: 1 1 140px; }
     .xp-track { width: 100%; height: 7px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
     .xp-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s ease; }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 9px; }
     .shop-card {
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
       border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; text-align: center;
@@ -304,18 +379,50 @@
       display: flex; flex-direction: column; gap: 8px; text-align: center;
     }
     .neon-toast {
-      position: fixed; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%;
+      position: fixed; bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px)); left: 50%;
       transform: translateX(-50%) translateY(18px); z-index: 999;
-      background: rgba(10, 9, 28, 0.95); border: 1.5px solid var(--primary); color: #fff;
+      background: rgba(10, 9, 28, 0.96); border: 1.5px solid var(--primary); color: #fff;
       padding: 10px 16px; border-radius: 14px; font-size: 13px; font-weight: 900;
       box-shadow: 0 0 22px rgba(0,243,255,0.35); opacity: 0; pointer-events: none;
       transition: all 0.25s ease; text-align: center; max-width: 90vw;
     }
     .neon-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ==================== AJUSTES FINOS PARA CELULAR VERTICAL ESTREITO ==================== */
     @media (max-width: 480px) {
-      .brand-logo { font-size: 16px; letter-spacing: 2px; }
       .icon-btn { width: 34px; height: 34px; font-size: 14px; }
-      .prog-pill { padding: 5px 9px; font-size: 11px; gap: 5px; }
+      .level-chip { padding: 4px 8px; min-width: 60px; }
+      .level-chip-top { font-size: 10.5px; }
+      .shards-chip { padding: 5px 7px 5px 9px; font-size: 11.5px; }
+      .hero-card { padding: 15px 14px; gap: 10px; border-radius: 20px; }
+      .btn-play { padding: 13px 12px; font-size: 13.5px; }
+      .btn-2p { padding: 13px 8px; font-size: 11.5px; }
+      .dock-btn { padding: 7px 2px; }
+      .dock-icon { font-size: 18px; }
+      .dock-label { font-size: 8.5px; }
+      #game-hud { padding: max(8px, env(safe-area-inset-top)) 8px 6px 8px; }
+      .hud-group { padding: 4px 8px; }
+      .hud-btn { padding: 5px 7px; font-size: 10px; }
+    }
+
+    /* ==================== AJUSTES PARA CELULAR HORIZONTAL (ALTURA CURTA) ==================== */
+    @media (max-height: 540px) {
+      .screen-layer { gap: 6px; padding: max(6px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+      .hub-brand-wrap { display: none; }
+      .hub-center { gap: 8px; }
+      .game-pill { padding: 6px 11px; font-size: 11.5px; }
+      .hero-card {
+        max-width: 660px; padding: 12px 16px; gap: 8px; border-radius: 18px;
+      }
+      .hero-title { font-size: 20px; }
+      .hero-desc { font-size: 11.5px; -webkit-line-clamp: 1; }
+      .hero-stats { padding: 3px 12px; font-size: 11px; }
+      .btn-play, .btn-2p { padding: 10px 14px; font-size: 12.5px; border-radius: 12px; }
+      .hub-dock { padding: 4px; border-radius: 14px; max-width: 660px; }
+      .dock-btn { flex-direction: row; gap: 6px; padding: 7px 6px; border-radius: 10px; }
+      .dock-icon { font-size: 16px; }
+      .dock-label { font-size: 10px; }
+      .dock-badge { top: 4px; right: 5px; }
     }
   </style>
 </head>
@@ -343,32 +450,46 @@
     </div>
   </div>
 
-  <!-- HUB PRINCIPAL CLEAN -->
+  <!-- HUB PRINCIPAL ESTILO ARCADE / SUBWAY SURFERS -->
   <div id="hub-screen" class="screen-layer">
+    <!-- ZONA 1: TOP BAR LIMPA (PERFIL + MOEDAS | UTILITÁRIOS) -->
     <div class="hub-topbar">
-      <span class="brand-logo">NEON GAMES</span>
-      <div class="topbar-controls">
-        <button class="prog-pill" id="btn-hub-shop" type="button" title="Shop & Rewards">
-          <span id="hub-prog-lvl">⚡LV 1</span>
-          <span>•</span>
-          <span id="hub-prog-shards">💎100</span>
-          <span class="prog-dot" id="hub-prog-dot"></span>
+      <div class="top-profile">
+        <button class="level-chip" id="btn-hub-level" type="button" title="Trophies & Level">
+          <span class="level-chip-top" id="hub-prog-lvl">⚡ LV 1</span>
+          <div class="mini-xp"><div class="mini-xp-fill" id="hub-xp-fill"></div></div>
         </button>
+        <button class="shards-chip" id="btn-hub-shop" type="button" title="Shards & Daily Rewards">
+          <span id="hub-prog-shards">💎 100</span>
+          <span class="shards-plus">+</span>
+        </button>
+      </div>
+      <div class="topbar-controls">
         <button class="icon-btn" id="btn-hub-fs" type="button" title="Fullscreen">⛶</button>
         <button class="icon-btn" id="btn-hub-music" type="button" title="Music">🎵</button>
-        <button class="icon-btn" id="btn-hub-global-rank" type="button" title="Records & History">🏆</button>
         <button class="icon-btn" id="btn-hub-settings" type="button" title="Settings">⚙️</button>
       </div>
     </div>
 
+    <!-- ZONA 2: PALCO CENTRAL (LOGO + SELETOR DE JOGOS + CARTÃO HERO) -->
     <div class="hub-center">
-      <!-- PÍLULAS DE SELEÇÃO DE JOGO -->
-      <div class="games-strip" id="games-strip"></div>
+      <div class="hub-brand-wrap">
+        <span class="brand-logo">NEON GAMES</span>
+      </div>
 
-      <!-- CARTÃO CENTRAL LIMPO DO JOGO SELECIONADO -->
+      <div class="games-strip-wrap">
+        <div class="games-strip" id="games-strip"></div>
+      </div>
+
       <div class="hero-card" id="hero-card">
-        <h1 class="hero-title" id="sel-title">NEON PIANO</h1>
-        <p class="hero-desc" id="sel-desc">Toque nas teclas neon no ritmo da música eletrônica!</p>
+        <div class="hero-header-row">
+          <button class="nav-arrow" id="btn-prev-game" type="button" aria-label="Previous">‹</button>
+          <div class="hero-title-group">
+            <h1 class="hero-title" id="sel-title">NEON PIANO</h1>
+            <p class="hero-desc" id="sel-desc">Toque nas teclas neon no ritmo da música eletrônica!</p>
+          </div>
+          <button class="nav-arrow" id="btn-next-game" type="button" aria-label="Next">›</button>
+        </div>
 
         <div class="hero-stats">
           <span>🏆 <span data-i18n="best_score">RECORDE</span>: <strong id="sel-best">0</strong></span>
@@ -377,27 +498,40 @@
         </div>
 
         <div class="primary-actions">
-          <button class="btn-play" id="btn-play-selected" type="button" data-i18n="play">JOGAR</button>
-          <button class="btn-2p" id="btn-2p-selected" type="button">👥 <span data-i18n="play_2p">2 JOGADORES</span></button>
+          <button class="btn-play" id="btn-play-selected" type="button">▶ <span data-i18n="play">JOGAR</span></button>
+          <button class="btn-2p" id="btn-2p-selected" type="button">👥 <span data-i18n="play_2p">2P</span></button>
         </div>
 
-        <div class="secondary-actions">
-          <button class="btn-ghost" id="btn-resume-selected" type="button" style="display:none; border-color:#34d399; color:#34d399;">💾 <span data-i18n="continue_save">CONTINUAR SAVE</span></button>
-          <button class="btn-ghost" id="btn-game-scores" type="button">🏆 <span data-i18n="scoreboard">PLACAR</span></button>
-          <button class="btn-ghost" id="btn-game-history" type="button">📜 <span data-i18n="history">HISTÓRICO</span></button>
+        <div class="resume-row" id="resume-row" style="display:none;">
+          <button class="btn-ghost" id="btn-resume-selected" type="button" style="border-color:#34d399; color:#34d399;">💾 <span data-i18n="continue_save">CONTINUAR SAVE</span></button>
         </div>
       </div>
     </div>
 
-    <!-- INDICADOR VISUAL CLARO DE SUPORTE VERTICAL E HORIZONTAL -->
-    <div class="orientation-badge">
-      <div class="phone-icons" aria-hidden="true">
-        <span class="phone-v"></span>
-        <span style="color:#94a3b8; font-size:10px;">/</span>
-        <span class="phone-h"></span>
-      </div>
-      <span data-i18n="orientation_hint">JOGUE NA VERTICAL OU HORIZONTAL</span>
-    </div>
+    <!-- ZONA 3: DOCK INFERIOR ESTILO SUBWAY SURFERS (SEMPRE VISÍVEL) -->
+    <nav class="hub-dock" aria-label="Menu Principal">
+      <button class="dock-btn" id="dock-daily" type="button">
+        <span class="dock-badge" id="hub-prog-dot"></span>
+        <span class="dock-icon">🎁</span>
+        <span class="dock-label" id="dock-lbl-daily">DIÁRIAS</span>
+      </button>
+      <button class="dock-btn" id="dock-skins" type="button">
+        <span class="dock-icon">✨</span>
+        <span class="dock-label" id="dock-lbl-skins">SKINS</span>
+      </button>
+      <button class="dock-btn featured" id="dock-shop" type="button">
+        <span class="dock-icon">🛒</span>
+        <span class="dock-label" id="dock-lbl-shop">LOJA</span>
+      </button>
+      <button class="dock-btn" id="dock-music" type="button">
+        <span class="dock-icon">🎵</span>
+        <span class="dock-label" id="dock-lbl-music">MÚSICAS</span>
+      </button>
+      <button class="dock-btn" id="dock-rank" type="button">
+        <span class="dock-icon">🏆</span>
+        <span class="dock-label" id="dock-lbl-rank">PLACAR</span>
+      </button>
+    </nav>
   </div>
 
   <!-- MODAL GENÉRICO (PLACAR / HISTÓRICO / CONFIGURAÇÕES / 2P SPLIT-SCREEN / GAME OVER) -->
@@ -1066,11 +1200,17 @@
         const lvlEl = document.getElementById('hub-prog-lvl');
         const shEl = document.getElementById('hub-prog-shards');
         const dotEl = document.getElementById('hub-prog-dot');
-        if (!lvlEl || !shEl || !dotEl) return;
-        lvlEl.textContent = '⚡LV ' + store.prog.level;
-        shEl.textContent = '💎' + store.prog.shards;
-        const hasPending = canClaimDailyStreak() || getDailyMissions().some(m => m.cur >= m.goal && !store.prog.dailyClaimed[m.id]);
-        dotEl.classList.toggle('show', hasPending);
+        const xpFill = document.getElementById('hub-xp-fill');
+        if (lvlEl) lvlEl.textContent = '⚡ LV ' + store.prog.level;
+        if (shEl) shEl.textContent = '💎 ' + store.prog.shards;
+        if (xpFill) {
+          const pct = Math.min(100, Math.round((store.prog.xp / xpNeededForLevel(store.prog.level)) * 100));
+          xpFill.style.width = pct + '%';
+        }
+        if (dotEl) {
+          const hasPending = canClaimDailyStreak() || getDailyMissions().some(m => m.cur >= m.goal && !store.prog.dailyClaimed[m.id]);
+          dotEl.classList.toggle('show', hasPending);
+        }
       }
 
       function toggleBrowserFullscreen() {
@@ -1450,7 +1590,7 @@
               </div>
             </div>
             <div class="action-row" style="margin-top:8px;">
-              <button class="btn-primary" id="mp-rematch-btn" type="button">${t('play_again')}</button>
+              <button class="btn-play" id="mp-rematch-btn" type="button">${t('play_again')}</button>
               <button class="btn-ghost" id="mp-hub-btn" type="button">${t('back_hub')}</button>
             </div>
           `;
@@ -1505,6 +1645,12 @@
         ctx.setTransform(gfxConfig.dpr, 0, 0, gfxConfig.dpr, 0, 0);
         updateViewportDimensions();
         if (activeGame && activeGame.onResize) activeGame.onResize();
+        const narrowHud = screenW <= 520;
+        const pBtn = document.getElementById('hud-pause-btn');
+        const hBtn = document.getElementById('hud-hub-btn');
+        if (pBtn && typeof t === 'function') pBtn.textContent = narrowHud ? '⏸' : t('pause');
+        if (hBtn) hBtn.textContent = narrowHud ? '🏠' : 'HUB';
+        if (typeof updateMuteLabels === 'function') updateMuteLabels();
       }
       window.addEventListener('resize', resizeCanvas);
 
@@ -2681,7 +2827,23 @@
         });
         document.getElementById('hud-score-lbl').textContent = mpState.active ? t('mp_p1') : t('score');
         document.getElementById('hud-best-lbl').textContent = mpState.active ? t('mp_p2') : t('best_score');
-        document.getElementById('hud-pause-btn').textContent = t('pause');
+        const narrowHud = (window.innerWidth || 800) <= 520;
+        document.getElementById('hud-pause-btn').textContent = narrowHud ? '⏸' : t('pause');
+        document.getElementById('hud-hub-btn').textContent = narrowHud ? '🏠' : 'HUB';
+
+        const lang = getLang();
+        const dockTxt = lang === 'pt'
+          ? { daily: 'DIÁRIAS', skins: 'SKINS', shop: 'LOJA', music: 'MÚSICAS', rank: 'PLACAR' }
+          : (lang === 'es'
+            ? { daily: 'DIARIAS', skins: 'SKINS', shop: 'TIENDA', music: 'MÚSICA', rank: 'RANK' }
+            : { daily: 'DAILY', skins: 'SKINS', shop: 'SHOP', music: 'MUSIC', rank: 'RANK' });
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('dock-lbl-daily', dockTxt.daily);
+        setTxt('dock-lbl-skins', dockTxt.skins);
+        setTxt('dock-lbl-shop', dockTxt.shop);
+        setTxt('dock-lbl-music', dockTxt.music);
+        setTxt('dock-lbl-rank', dockTxt.rank);
+
         updateMuteLabels();
         renderGamesStrip();
         updateHeroCard();
@@ -2689,9 +2851,12 @@
 
       function updateMuteLabels() {
         const isMuted = store.settings.muted || CG.platformMuted;
+        const narrowHud = (window.innerWidth || 800) <= 520;
         const lang = getLang();
-        const lbl = lang === 'pt' ? (isMuted ? 'SOM: OFF' : 'SOM: ON')
-          : (lang === 'es' ? (isMuted ? 'SONIDO: OFF' : 'SONIDO: ON') : (isMuted ? 'SOUND: OFF' : 'SOUND: ON'));
+        const lbl = narrowHud
+          ? (isMuted ? '🔇' : '🔊')
+          : (lang === 'pt' ? (isMuted ? 'SOM: OFF' : 'SOM: ON')
+            : (lang === 'es' ? (isMuted ? 'SONIDO: OFF' : 'SONIDO: ON') : (isMuted ? 'SOUND: OFF' : 'SOUND: ON')));
         document.getElementById('btn-hub-music').textContent = isMuted ? '🔇' : '🎵';
         document.getElementById('hud-mute-btn').textContent = lbl;
       }
@@ -2731,7 +2896,12 @@
         document.getElementById('sel-plays').textContent = playsCount;
 
         const hasSave = !!store.saves[gid];
-        document.getElementById('btn-resume-selected').style.display = hasSave ? 'inline-block' : 'none';
+        const resRow = document.getElementById('resume-row');
+        if (resRow) resRow.style.display = hasSave ? 'flex' : 'none';
+        const activePill = document.querySelector('.game-pill.selected');
+        if (activePill && activePill.scrollIntoView) {
+          try { activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+        }
       }
 
       function launchGame(gid, useSaved) {
@@ -3312,17 +3482,32 @@
         modalBackdrop.classList.remove('hidden');
       }
 
-      // Event Listeners dos Botões do Hub e HUD
+      // Event Listeners dos Botões do Hub, Dock Inferior e HUD
+      function stepSelectedGame(delta) {
+        const idx = (GAME_IDS.indexOf(store.selectedGame) + delta + GAME_IDS.length) % GAME_IDS.length;
+        store.selectedGame = GAME_IDS[idx];
+        saveStore();
+        playUiClick(delta > 0 ? 640 : 560);
+        renderGamesStrip();
+        updateHeroCard();
+      }
+      document.getElementById('btn-prev-game').addEventListener('click', () => stepSelectedGame(-1));
+      document.getElementById('btn-next-game').addEventListener('click', () => stepSelectedGame(1));
       document.getElementById('btn-play-selected').addEventListener('click', () => launchGame(store.selectedGame, false));
       document.getElementById('btn-2p-selected').addEventListener('click', () => openMultiplayerModal(store.selectedGame));
       document.getElementById('btn-resume-selected').addEventListener('click', () => launchGame(store.selectedGame, true));
-      document.getElementById('btn-game-scores').addEventListener('click', () => openLeaderboardModal(store.selectedGame, 'records'));
-      document.getElementById('btn-game-history').addEventListener('click', () => openLeaderboardModal(store.selectedGame, 'history'));
-      document.getElementById('btn-hub-global-rank').addEventListener('click', () => openLeaderboardModal('all', 'records'));
-      document.getElementById('btn-hub-settings').addEventListener('click', openSettingsModal);
+
+      document.getElementById('btn-hub-level').addEventListener('click', () => openShopModal('ach'));
       document.getElementById('btn-hub-shop').addEventListener('click', () => openShopModal('daily'));
+      document.getElementById('btn-hub-settings').addEventListener('click', openSettingsModal);
       document.getElementById('btn-hub-fs').addEventListener('click', toggleBrowserFullscreen);
       document.getElementById('hud-fs-btn').addEventListener('click', toggleBrowserFullscreen);
+
+      document.getElementById('dock-daily').addEventListener('click', () => openShopModal('daily'));
+      document.getElementById('dock-skins').addEventListener('click', () => openShopModal('skins'));
+      document.getElementById('dock-shop').addEventListener('click', () => openShopModal('themes'));
+      document.getElementById('dock-music').addEventListener('click', () => openShopModal('music'));
+      document.getElementById('dock-rank').addEventListener('click', () => openLeaderboardModal(store.selectedGame, 'records'));
       document.addEventListener('fullscreenchange', () => setTimeout(resizeCanvas, 120));
 
       function toggleMute() {
@@ -3366,7 +3551,7 @@
       });
       // Bloqueio de scroll exigido pela CrazyGames
       window.addEventListener('wheel', (e) => {
-        if (!e.target.closest('.modal-box')) e.preventDefault();
+        if (!e.target.closest('.modal-box') && !e.target.closest('.games-strip')) e.preventDefault();
       }, { passive: false });
 
       const skinTrail = [];
