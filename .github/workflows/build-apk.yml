@@ -35,7 +35,7 @@ jobs:
           echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin:/usr/local/lib/android/sdk/platform-tools" >> $GITHUB_PATH
           yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/local/lib/android/sdk --licenses >/dev/null 2>&1 || true
 
-      - name: Initialize Capacitor and immersive Android setup
+      - name: Initialize Capacitor and immersive Android theme
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
