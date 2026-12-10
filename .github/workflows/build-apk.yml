@@ -41,29 +41,7 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Neon Games" "com.renands472.neongames" --web-dir www
           npx cap add android
-          cat << 'XML' > android/app/src/main/res/values/styles.xml
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
-    <item name="colorPrimary">@color/colorPrimary</item>
-    <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-    <item name="colorAccent">@color/colorAccent</item>
-    <item name="android:windowFullscreen">true</item>
-    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-    <item name="android:statusBarColor">@android:color/transparent</item>
-    <item name="android:navigationBarColor">@android:color/transparent</item>
-  </style>
-  <style name="AppTheme.NoActionBar" parent="AppTheme">
-    <item name="windowActionBar">false</item>
-    <item name="windowNoTitle">true</item>
-  </style>
-  <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-    <item name="android:background">@drawable/splash</item>
-    <item name="android:windowFullscreen">true</item>
-    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-  </style>
-</resources>
-XML
+          python3 -c 'import os; os.makedirs("android/app/src/main/res/values", exist_ok=True); open("android/app/src/main/res/values/styles.xml","w",encoding="utf-8").write("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n  <style name=\"AppTheme\" parent=\"Theme.AppCompat.NoActionBar\">\n    <item name=\"colorPrimary\">@color/colorPrimary</item>\n    <item name=\"colorPrimaryDark\">@color/colorPrimaryDark</item>\n    <item name=\"colorAccent\">@color/colorAccent</item>\n    <item name=\"android:windowFullscreen\">true</item>\n    <item name=\"android:windowLayoutInDisplayCutoutMode\">shortEdges</item>\n    <item name=\"android:statusBarColor\">@android:color/transparent</item>\n    <item name=\"android:navigationBarColor\">@android:color/transparent</item>\n  </style>\n  <style name=\"AppTheme.NoActionBar\" parent=\"AppTheme\">\n    <item name=\"windowActionBar\">false</item>\n    <item name=\"windowNoTitle\">true</item>\n  </style>\n  <style name=\"AppTheme.NoActionBarLaunch\" parent=\"Theme.SplashScreen\">\n    <item name=\"android:background\">@drawable/splash</item>\n    <item name=\"android:windowFullscreen\">true</item>\n    <item name=\"android:windowLayoutInDisplayCutoutMode\">shortEdges</item>\n  </style>\n</resources>\n")'
           npx cap sync android
 
       - name: Build Debug APK
