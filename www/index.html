@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NEON GAMES - ARCADE HUB</title>
   <!-- PeerJS via CDN para Multiplayer P2P direto entre dispositivos sem servidor -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#050410" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <!-- CrazyGames SDK v3 Oficial -->
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+  <!-- PeerJS via CDN para Multiplayer P2P direto entre dispositivos sem servidor -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -84,7 +94,7 @@
 
     /* ÁREA CENTRAL CLEAN (CARROSSEL HORIZONTAL DE JOGOS + CARTÃO HERO) */
     .hub-center {
-      width: 100%; max-width: 780px; display: flex; flex-direction: column; align-items: center; gap: 18px; my: auto;
+      width: 100%; max-width: 780px; display: flex; flex-direction: column; align-items: center; gap: 18px; margin: auto 0;
     }
 
     /* PÍLULAS DE JOGOS COMPACTAS */
@@ -238,6 +248,75 @@
     }
     .stat-card .s-val { font-size: 22px; font-weight: 900; color: var(--primary); }
     .stat-card .s-lbl { font-size: 10px; letter-spacing: 1.5px; color: #94a3b8; margin-top: 2px; }
+    /* PROGRESSÃO, LOJA, RECOMPENSAS E TELA CHEIA WEB APP */
+    .action-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; width: 100%; }
+    .prog-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--glass); border: 1.5px solid var(--primary); color: #fff;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 900;
+      cursor: pointer; backdrop-filter: blur(12px); position: relative;
+      box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 35%, transparent);
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .prog-pill:hover { transform: translateY(-1px); border-color: var(--secondary); }
+    .prog-pill:active { transform: scale(0.95); }
+    .prog-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #ff2e63;
+      box-shadow: 0 0 8px #ff2e63; display: none;
+    }
+    .prog-dot.show { display: inline-block; }
+    .xp-track { width: 100%; height: 7px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s ease; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+    .shop-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; text-align: center;
+    }
+    .shop-card.equipped { border-color: #34d399; box-shadow: 0 0 14px rgba(52,211,153,0.28); }
+    .shop-swatch { height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.2); }
+    .shop-btn {
+      border: none; border-radius: 10px; padding: 7px 10px; font-size: 11.5px; font-weight: 900;
+      cursor: pointer; background: linear-gradient(90deg, var(--primary), var(--secondary)); color: #050410;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .shop-btn:hover:not(:disabled) { filter: brightness(1.1); }
+    .shop-btn:active:not(:disabled) { transform: scale(0.95); }
+    .shop-btn.owned { background: rgba(255,255,255,0.14); color: #fff; }
+    .shop-btn.active { background: #34d399; color: #041d12; }
+    .shop-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    @media (max-width: 440px) { .streak-grid { grid-template-columns: repeat(4, 1fr); } }
+    .streak-cell {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 11px;
+      display: flex; flex-direction: column; gap: 3px; align-items: center;
+    }
+    .streak-cell.ready { border-color: var(--accent); box-shadow: 0 0 12px rgba(250,204,21,0.35); }
+    .streak-cell.done { border-color: #34d399; opacity: 0.72; }
+    .mission-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .reward-banner {
+      background: linear-gradient(135deg, rgba(0,243,255,0.14), rgba(236,72,153,0.14));
+      border: 1px solid rgba(0,243,255,0.35); border-radius: 14px; padding: 11px 14px;
+      display: flex; flex-direction: column; gap: 8px; text-align: center;
+    }
+    .neon-toast {
+      position: fixed; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(18px); z-index: 999;
+      background: rgba(10, 9, 28, 0.95); border: 1.5px solid var(--primary); color: #fff;
+      padding: 10px 16px; border-radius: 14px; font-size: 13px; font-weight: 900;
+      box-shadow: 0 0 22px rgba(0,243,255,0.35); opacity: 0; pointer-events: none;
+      transition: all 0.25s ease; text-align: center; max-width: 90vw;
+    }
+    .neon-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 480px) {
+      .brand-logo { font-size: 16px; letter-spacing: 2px; }
+      .icon-btn { width: 34px; height: 34px; font-size: 14px; }
+      .prog-pill { padding: 5px 9px; font-size: 11px; gap: 5px; }
+    }
   </style>
 </head>
 <body>
@@ -254,6 +333,7 @@
       <div class="hud-actions">
         <button class="hud-btn" id="hud-pause-btn" type="button">PAUSAR</button>
         <button class="hud-btn" id="hud-mute-btn" type="button">SOM: ON</button>
+        <button class="hud-btn" id="hud-fs-btn" type="button" title="Fullscreen">⛶</button>
         <button class="hud-btn" id="hud-hub-btn" type="button">HUB</button>
       </div>
     </div>
@@ -268,6 +348,13 @@
     <div class="hub-topbar">
       <span class="brand-logo">NEON GAMES</span>
       <div class="topbar-controls">
+        <button class="prog-pill" id="btn-hub-shop" type="button" title="Shop & Rewards">
+          <span id="hub-prog-lvl">⚡LV 1</span>
+          <span>•</span>
+          <span id="hub-prog-shards">💎100</span>
+          <span class="prog-dot" id="hub-prog-dot"></span>
+        </button>
+        <button class="icon-btn" id="btn-hub-fs" type="button" title="Fullscreen">⛶</button>
         <button class="icon-btn" id="btn-hub-music" type="button" title="Music">🎵</button>
         <button class="icon-btn" id="btn-hub-global-rank" type="button" title="Records & History">🏆</button>
         <button class="icon-btn" id="btn-hub-settings" type="button" title="Settings">⚙️</button>
@@ -602,7 +689,36 @@
       /* =========================================================================
          2. PERSISTÊNCIA UNIFICADA (SAVES, HISTÓRICO, PLACAR DE RECORDES, SETTINGS)
          ========================================================================= */
-      const STORAGE_KEY = 'neon_games_hub_v2';
+      // NEON_PROGRESSION_V3_INSTALLED
+      const STORAGE_KEY = 'neon_games_hub_v3';
+
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      const defaultProg = {
+        xp: 0,
+        level: 1,
+        shards: 100,
+        totalShardsEarned: 100,
+        matchesPlayed: 0,
+        playSeconds: 0,
+        gamesTried: [],
+        streakDay: 0,
+        lastClaimDate: '',
+        dailyDate: getTodayKey(),
+        dailyStats: { matches: 0, scoreSum: 0, playSec: 0, gamesUsed: [] },
+        dailyClaimed: { m1: false, m2: false, m3: false, m4: false },
+        unlockedThemes: ['cyber'],
+        activeTheme: 'cyber',
+        unlockedSkins: ['default'],
+        activeSkin: 'default',
+        unlockedTracks: ['arcade'],
+        activeTrack: 'arcade',
+        achievementsClaimed: []
+      };
+
       const defaultData = {
         settings: {
           lang: 'auto',
@@ -615,28 +731,375 @@
         selectedGame: 'piano',
         records: { piano: [], hop: [], pulse: [], catch: [], orbit: [] },
         history: [],
-        saves: {}
+        saves: {},
+        prog: JSON.parse(JSON.stringify(defaultProg))
       };
+
+      const COLOR_THEMES = [
+        { id: 'cyber', name: 'Cyber Cyan', cost: 0, primary: '#00f3ff', secondary: '#ec4899', accent: '#facc15', bgDark: '#050410', bg1: '#120624', bg2: '#070514' },
+        { id: 'sunset', name: 'Synthwave Sunset', cost: 150, primary: '#ff6b00', secondary: '#ff007f', accent: '#fde047', bgDark: '#12040d', bg1: '#2b0918', bg2: '#100312' },
+        { id: 'matrix', name: 'Toxic Matrix', cost: 220, primary: '#00ff88', secondary: '#a3e635', accent: '#38bdf8', bgDark: '#030f09', bg1: '#052617', bg2: '#020b07' },
+        { id: 'solar', name: 'Solar Gold', cost: 320, primary: '#facc15', secondary: '#fb923c', accent: '#38bdf8', bgDark: '#120c03', bg1: '#2b1b05', bg2: '#110903' },
+        { id: 'crimson', name: 'Crimson Void', cost: 450, primary: '#ff1e56', secondary: '#a855f7', accent: '#facc15', bgDark: '#120309', bg1: '#290717', bg2: '#0d0314' },
+        { id: 'aurora', name: 'Hyper Aurora', cost: 650, primary: '#38bdf8', secondary: '#34d399', accent: '#c084fc', bgDark: '#030b14', bg1: '#072233', bg2: '#04121c' }
+      ];
+
+      const VISUAL_SKINS = [
+        { id: 'default', name: 'Neon Classic', cost: 0, primary: '#00f3ff', secondary: '#ec4899', lanes: ['#00f3ff', '#a855f7', '#ec4899', '#38bdf8'], preview: 'linear-gradient(135deg,#00f3ff,#ec4899)' },
+        { id: 'plasma', name: 'Plasma Nova', cost: 120, primary: '#ff00e5', secondary: '#8b5cf6', lanes: ['#ff00e5', '#a855f7', '#ec4899', '#c084fc'], preview: 'linear-gradient(135deg,#ff00e5,#7c3aed)' },
+        { id: 'emerald', name: 'Emerald Pulse', cost: 200, primary: '#00ff88', secondary: '#a3e635', lanes: ['#00ff88', '#10b981', '#84cc16', '#2dd4bf'], preview: 'linear-gradient(135deg,#00ff88,#84cc16)' },
+        { id: 'gold', name: 'Golden Overdrive', cost: 350, primary: '#facc15', secondary: '#f97316', lanes: ['#facc15', '#fbbf24', '#f97316', '#fde047'], preview: 'linear-gradient(135deg,#facc15,#f97316)' },
+        { id: 'crimson', name: 'Blood Neon', cost: 500, primary: '#ff1744', secondary: '#f43f5e', lanes: ['#ff1744', '#fb7185', '#e11d48', '#c026d3'], preview: 'linear-gradient(135deg,#ff1744,#9f1239)' },
+        { id: 'prism', name: 'Hyper Prism RGB', cost: 800, primary: 'rainbow', secondary: 'rainbow', lanes: ['#ff006e', '#ffbe0b', '#00f5d4', '#3a86ff'], preview: 'linear-gradient(135deg,#ff006e,#ffbe0b,#00f5d4,#8338ec)' }
+      ];
+
+      const MUSIC_TRACKS = [
+        {
+          id: 'arcade', name: 'Neon Horizon', bpm: 123, stepMs: 122, cost: 0, wave: 'triangle',
+          bass: [130.81, 261.63, 130.81, 196.00, 164.81, 329.63, 164.81, 246.94, 174.61, 349.23, 174.61, 261.63, 196.00, 392.00, 246.94, 196.00],
+          lead: [523.25, 0, 659.25, 783.99, 659.25, 0, 523.25, 659.25, 698.46, 0, 880.00, 1046.50, 987.77, 783.99, 659.25, 587.33],
+          arp:  [1046.50, 783.99, 659.25, 783.99, 1318.51, 987.77, 783.99, 987.77, 1396.91, 1046.50, 880.00, 1046.50, 1567.98, 1174.66, 987.77, 783.99]
+        },
+        {
+          id: 'synthwave', name: 'Cyber Drift', bpm: 130, stepMs: 115, cost: 160, wave: 'sawtooth',
+          bass: [110.00, 110.00, 220.00, 110.00, 87.31, 87.31, 174.61, 87.31, 98.00, 98.00, 196.00, 98.00, 130.81, 130.81, 261.63, 130.81],
+          lead: [440.00, 0, 523.25, 659.25, 587.33, 0, 523.25, 440.00, 392.00, 0, 493.88, 587.33, 659.25, 587.33, 523.25, 493.88],
+          arp:  [880.00, 659.25, 523.25, 659.25, 698.46, 523.25, 440.00, 523.25, 783.99, 587.33, 493.88, 587.33, 1046.50, 783.99, 659.25, 523.25]
+        },
+        {
+          id: 'vapor', name: 'Midnight Vapor', bpm: 107, stepMs: 140, cost: 260, wave: 'sine',
+          bass: [98.00, 0, 196.00, 146.83, 110.00, 0, 220.00, 164.81, 87.31, 0, 174.61, 130.81, 123.47, 0, 246.94, 196.00],
+          lead: [392.00, 493.88, 587.33, 0, 440.00, 523.25, 659.25, 0, 349.23, 440.00, 523.25, 0, 493.88, 587.33, 783.99, 659.25],
+          arp:  [783.99, 987.77, 1174.66, 987.77, 880.00, 1046.50, 1318.51, 1046.50, 698.46, 880.00, 1046.50, 880.00, 987.77, 1174.66, 1567.98, 1174.66]
+        },
+        {
+          id: 'cyberpunk', name: 'Overdrive Bass', bpm: 143, stepMs: 105, cost: 400, wave: 'square',
+          bass: [82.41, 82.41, 164.81, 98.00, 82.41, 82.41, 196.00, 110.00, 73.42, 73.42, 146.83, 87.31, 98.00, 110.00, 123.47, 146.83],
+          lead: [329.63, 329.63, 0, 392.00, 440.00, 0, 392.00, 329.63, 293.66, 293.66, 0, 349.23, 392.00, 440.00, 493.88, 587.33],
+          arp:  [659.25, 783.99, 659.25, 493.88, 659.25, 880.00, 783.99, 659.25, 587.33, 698.46, 587.33, 440.00, 783.99, 880.00, 987.77, 1174.66]
+        },
+        {
+          id: 'hypernova', name: 'Hypernova Boss', bpm: 153, stepMs: 98, cost: 650, wave: 'sawtooth',
+          bass: [146.83, 293.66, 146.83, 220.00, 164.81, 329.63, 164.81, 246.94, 174.61, 349.23, 174.61, 261.63, 196.00, 392.00, 220.00, 440.00],
+          lead: [587.33, 698.46, 880.00, 0, 659.25, 783.99, 987.77, 0, 698.46, 880.00, 1046.50, 880.00, 783.99, 987.77, 1174.66, 1318.51],
+          arp:  [1174.66, 880.00, 698.46, 880.00, 1318.51, 987.77, 783.99, 987.77, 1396.91, 1046.50, 880.00, 1046.50, 1567.98, 1174.66, 987.77, 1318.51]
+        }
+      ];
+
+      const DAILY_STREAK_REWARDS = [50, 80, 120, 160, 220, 300, 500];
+
+      const ACHIEVEMENTS_LIST = [
+        { id: 'first_match', reward: 40, pt: 'Primeira Faísca', en: 'First Spark', es: 'Primera Chispa', dPt: 'Jogue sua primeira partida', dEn: 'Play your first match', dEs: 'Juega tu primera partida', check: (p) => p.matchesPlayed >= 1 },
+        { id: 'lvl3', reward: 80, pt: 'Estrela Neon', en: 'Rising Star', es: 'Estrella Neón', dPt: 'Alcance o Nível 3', dEn: 'Reach Level 3', dEs: 'Alcanza el Nivel 3', check: (p) => p.level >= 3 },
+        { id: 'all5', reward: 150, pt: 'Explorador Arcade', en: 'All-Rounder', es: 'Explorador Arcade', dPt: 'Jogue todos os 5 jogos do Hub', dEn: 'Play all 5 games in the Hub', dEs: 'Juega los 5 juegos del Hub', check: (p) => (p.gamesTried || []).length >= 5 },
+        { id: 'stylist', reward: 120, pt: 'Ícone de Estilo', en: 'Style Icon', es: 'Ícono de Estilo', dPt: 'Desbloqueie 2 Temas ou Skins', dEn: 'Unlock 2 Themes or Skins', dEs: 'Desbloquea 2 Temas o Skins', check: (p) => (p.unlockedThemes.length - 1) + (p.unlockedSkins.length - 1) >= 2 },
+        { id: 'dj', reward: 140, pt: 'DJ Synthwave', en: 'Synthwave DJ', es: 'DJ Synthwave', dPt: 'Desbloqueie 2 trilhas musicais', dEn: 'Unlock 2 music tracks', dEs: 'Desbloquea 2 pistas musicales', check: (p) => p.unlockedTracks.length >= 3 },
+        { id: 'high200', reward: 150, pt: 'Alta Voltagem', en: 'High Voltage', es: 'Alto Voltaje', dPt: 'Faça 200+ pontos em uma partida', dEn: 'Score 200+ in a single match', dEs: 'Logra 200+ puntos en una partida', check: (p, st) => Object.values(st.records).some(arr => arr.some(r => r.score >= 200)) },
+        { id: 'tycoon', reward: 200, pt: 'Caçador de Shards', en: 'Shard Tycoon', es: 'Cazador de Shards', dPt: 'Acumule 1.000 Shards no total', dEn: 'Earn 1,000 total Shards', dEs: 'Acumula 1.000 Shards en total', check: (p) => p.totalShardsEarned >= 1000 },
+        { id: 'legend', reward: 400, pt: 'Lenda Arcade', en: 'Arcade Legend', es: 'Leyenda Arcade', dPt: 'Alcance o Nível 10', dEn: 'Reach Level 10', dEs: 'Alcanza el Nivel 10', check: (p) => p.level >= 10 }
+      ];
+
+      const CG = {
+        ready: false,
+        env: 'disabled',
+        platformMuted: false,
+        adPaused: false,
+        lastMidgameAt: 0,
+        gameplayActive: false,
+
+        isCrazyGames() {
+          if (this.env === 'crazygames') return true;
+          try {
+            const host = (window.location.hostname || '').toLowerCase();
+            const ref = (document.referrer || '').toLowerCase();
+            return host.includes('crazygames') || ref.includes('crazygames') || window.location.search.includes('crazygames_sandbox=1');
+          } catch (e) { return false; }
+        },
+
+        isUsable() {
+          return this.ready && window.CrazyGames && window.CrazyGames.SDK && (this.env === 'crazygames' || this.env === 'local');
+        },
+
+        async init() {
+          if (window.location.search.includes('muteAudio=true')) {
+            this.platformMuted = true;
+          }
+          if (window.CrazyGames && window.CrazyGames.SDK) {
+            try {
+              await window.CrazyGames.SDK.init();
+              this.ready = true;
+              this.env = window.CrazyGames.SDK.environment || 'disabled';
+              if (this.isUsable()) {
+                this.loadingStart();
+                const settings = window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.settings;
+                if (settings && typeof settings.muteAudio === 'boolean') {
+                  this.platformMuted = settings.muteAudio;
+                }
+                if (window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.addSettingsChangeListener) {
+                  window.CrazyGames.SDK.game.addSettingsChangeListener((s) => {
+                    if (s && typeof s.muteAudio === 'boolean') {
+                      this.platformMuted = s.muteAudio;
+                      updateMuteLabels();
+                    }
+                  });
+                }
+                try {
+                  const cloudRaw = window.CrazyGames.SDK.data && window.CrazyGames.SDK.data.getItem(STORAGE_KEY);
+                  if (cloudRaw) {
+                    const cloudParsed = JSON.parse(cloudRaw);
+                    const cloudLvl = (cloudParsed.prog && cloudParsed.prog.level) || 1;
+                    const cloudShards = (cloudParsed.prog && cloudParsed.prog.totalShardsEarned) || 0;
+                    if (cloudLvl > store.prog.level || cloudShards > store.prog.totalShardsEarned) {
+                      store = normalizeStore(cloudParsed);
+                      applyActiveTheme();
+                      applyTranslations();
+                      updateProgPill();
+                    }
+                  }
+                } catch (e) {}
+              }
+            } catch (e) {
+              this.env = 'disabled';
+            }
+          }
+          updateFullscreenVisibility();
+          updateMuteLabels();
+          this.loadingStop();
+        },
+
+        loadingStart() { if (this.isUsable()) try { window.CrazyGames.SDK.game.loadingStart(); } catch (e) {} },
+        loadingStop() { if (this.isUsable()) try { window.CrazyGames.SDK.game.loadingStop(); } catch (e) {} },
+        gameplayStart() {
+          if (this.gameplayActive) return;
+          this.gameplayActive = true;
+          if (this.isUsable()) try { window.CrazyGames.SDK.game.gameplayStart(); } catch (e) {}
+        },
+        gameplayStop() {
+          if (!this.gameplayActive) return;
+          this.gameplayActive = false;
+          if (this.isUsable()) try { window.CrazyGames.SDK.game.gameplayStop(); } catch (e) {}
+        },
+        happytime() { if (this.isUsable()) try { window.CrazyGames.SDK.game.happytime(); } catch (e) {} },
+
+        showMidgameAd(onDone) {
+          const now = Date.now();
+          if (!this.isUsable() || !window.CrazyGames.SDK.ad || now - this.lastMidgameAt < 65000) {
+            if (onDone) onDone();
+            return;
+          }
+          this.lastMidgameAt = now;
+          this.gameplayStop();
+          window.CrazyGames.SDK.ad.requestAd('midgame', {
+            adStarted: () => { this.adPaused = true; },
+            adFinished: () => { this.adPaused = false; if (onDone) onDone(); },
+            adError: () => { this.adPaused = false; if (onDone) onDone(); }
+          });
+        },
+
+        showRewardedAd(onReward, onFail) {
+          if (!this.isUsable() || !window.CrazyGames.SDK.ad) {
+            if (onReward) onReward();
+            return;
+          }
+          this.gameplayStop();
+          window.CrazyGames.SDK.ad.requestAd('rewarded', {
+            adStarted: () => { this.adPaused = true; },
+            adFinished: () => { this.adPaused = false; if (onReward) onReward(); },
+            adError: () => { this.adPaused = false; if (onFail) onFail(); }
+          });
+        }
+      };
+
+      function isAudioSilenced() {
+        return !!(store.settings.muted || CG.platformMuted || CG.adPaused || document.hidden);
+      }
+
+      function normalizeStore(parsed) {
+        const p = Object.assign(JSON.parse(JSON.stringify(defaultProg)), (parsed && parsed.prog) || {});
+        p.dailyStats = Object.assign({ matches: 0, scoreSum: 0, playSec: 0, gamesUsed: [] }, p.dailyStats || {});
+        p.dailyClaimed = Object.assign({ m1: false, m2: false, m3: false, m4: false }, p.dailyClaimed || {});
+        if (p.dailyDate !== getTodayKey()) {
+          p.dailyDate = getTodayKey();
+          p.dailyStats = { matches: 0, scoreSum: 0, playSec: 0, gamesUsed: [] };
+          p.dailyClaimed = { m1: false, m2: false, m3: false, m4: false };
+        }
+        return {
+          settings: Object.assign({}, defaultData.settings, (parsed && parsed.settings) || {}),
+          selectedGame: (parsed && parsed.selectedGame) || 'piano',
+          records: Object.assign({ piano: [], hop: [], pulse: [], catch: [], orbit: [] }, (parsed && parsed.records) || {}),
+          history: Array.isArray(parsed && parsed.history) ? parsed.history : [],
+          saves: (parsed && parsed.saves) || {},
+          prog: p
+        };
+      }
 
       let store = loadStore();
       function loadStore() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('neon_games_hub_v1');
-          if (!raw) return JSON.parse(JSON.stringify(defaultData));
-          const parsed = JSON.parse(raw);
-          return {
-            settings: Object.assign({}, defaultData.settings, parsed.settings || {}),
-            selectedGame: parsed.selectedGame || 'piano',
-            records: Object.assign({ piano: [], hop: [], pulse: [], catch: [], orbit: [] }, parsed.records || {}),
-            history: Array.isArray(parsed.history) ? parsed.history : [],
-            saves: parsed.saves || {}
-          };
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('neon_games_hub_v2') || localStorage.getItem('neon_games_hub_v1');
+          if (!raw) return normalizeStore(null);
+          return normalizeStore(JSON.parse(raw));
         } catch (e) {
-          return JSON.parse(JSON.stringify(defaultData));
+          return normalizeStore(null);
         }
       }
       function saveStore() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+        const serialized = JSON.stringify(store);
+        try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+        if (CG.isUsable() && window.CrazyGames.SDK.data) {
+          try { window.CrazyGames.SDK.data.setItem(STORAGE_KEY, serialized); } catch (e) {}
+        }
+      }
+
+      function showToast(msg, borderColor) {
+        const el = document.createElement('div');
+        el.className = 'neon-toast';
+        if (borderColor) el.style.borderColor = borderColor;
+        el.textContent = msg;
+        document.body.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+      }
+
+      function xpNeededForLevel(lvl) { return 100 + (lvl - 1) * 75; }
+
+      function getRankTitle(lvl) {
+        const lang = getLang();
+        const ranks = lang === 'pt'
+          ? ['Novato', 'Faísca Neon', 'Corredor Cyber', 'Mestre Pulso', 'DJ Synthwave', 'Lenda Arcade']
+          : (lang === 'es'
+            ? ['Novato', 'Chispa Neón', 'Corredor Cyber', 'Maestro Pulso', 'DJ Synthwave', 'Leyenda Arcade']
+            : ['Rookie', 'Neon Spark', 'Cyber Runner', 'Pulse Rider', 'Synth Master', 'Arcade Legend']);
+        return ranks[Math.min(ranks.length - 1, Math.floor((lvl - 1) / 2))];
+      }
+
+      function getActiveSkinObj() {
+        return VISUAL_SKINS.find(s => s.id === store.prog.activeSkin) || VISUAL_SKINS[0];
+      }
+
+      function getSkinPalette() {
+        const sk = getActiveSkinObj();
+        if (sk.id === 'default') return null;
+        if (sk.id === 'prism') {
+          const h = (performance.now() * 0.12) % 360;
+          return {
+            primary: 'hsl(' + Math.floor(h) + ', 100%, 58%)',
+            secondary: 'hsl(' + Math.floor((h + 120) % 360) + ', 100%, 58%)',
+            lanes: [
+              'hsl(' + Math.floor(h) + ', 100%, 58%)',
+              'hsl(' + Math.floor((h + 70) % 360) + ', 100%, 58%)',
+              'hsl(' + Math.floor((h + 150) % 360) + ', 100%, 58%)',
+              'hsl(' + Math.floor((h + 230) % 360) + ', 100%, 58%)'
+            ]
+          };
+        }
+        return sk;
+      }
+
+      function applyActiveTheme() {
+        const th = COLOR_THEMES.find(x => x.id === store.prog.activeTheme) || COLOR_THEMES[0];
+        document.documentElement.style.setProperty('--primary', th.primary);
+        document.documentElement.style.setProperty('--secondary', th.secondary);
+        document.documentElement.style.setProperty('--accent', th.accent);
+        document.documentElement.style.setProperty('--bg-dark', th.bgDark);
+      }
+
+      function getDailyMissions() {
+        const lang = getLang();
+        const ds = store.prog.dailyStats;
+        return [
+          { id: 'm1', cur: Math.min(2, ds.matches), goal: 2, reward: 60, text: lang === 'pt' ? 'Jogue 2 partidas hoje' : (lang === 'es' ? 'Juega 2 partidas hoy' : 'Play 2 matches today') },
+          { id: 'm2', cur: Math.min(150, ds.scoreSum), goal: 150, reward: 80, text: lang === 'pt' ? 'Some 150 pontos hoje' : (lang === 'es' ? 'Suma 150 puntos hoy' : 'Score 150 total points today') },
+          { id: 'm3', cur: Math.min(2, (ds.gamesUsed || []).length), goal: 2, reward: 90, text: lang === 'pt' ? 'Jogue 2 jogos diferentes' : (lang === 'es' ? 'Prueba 2 juegos distintos' : 'Play 2 different games') },
+          { id: 'm4', cur: Math.min(180, ds.playSec), goal: 180, reward: 120, text: lang === 'pt' ? 'Jogue por 3 minutos' : (lang === 'es' ? 'Juega durante 3 minutos' : 'Play for 3 minutes') }
+        ];
+      }
+
+      function canClaimDailyStreak() {
+        return store.prog.lastClaimDate !== getTodayKey();
+      }
+
+      function checkAchievements() {
+        const lang = getLang();
+        ACHIEVEMENTS_LIST.forEach(a => {
+          if (!store.prog.achievementsClaimed.includes(a.id) && a.check(store.prog, store)) {
+            store.prog.achievementsClaimed.push(a.id);
+            store.prog.shards += a.reward;
+            store.prog.totalShardsEarned += a.reward;
+            const title = lang === 'pt' ? a.pt : (lang === 'es' ? a.es : a.en);
+            showToast('🏆 ' + title + ' (+' + a.reward + ' 💎)', '#34d399');
+            CG.happytime();
+          }
+        });
+      }
+
+      function grantRewards(xpGain, shardGain) {
+        store.prog.xp += xpGain;
+        store.prog.shards += shardGain;
+        store.prog.totalShardsEarned += shardGain;
+        let leveled = false;
+        while (store.prog.xp >= xpNeededForLevel(store.prog.level)) {
+          store.prog.xp -= xpNeededForLevel(store.prog.level);
+          store.prog.level += 1;
+          store.prog.shards += 50;
+          store.prog.totalShardsEarned += 50;
+          leveled = true;
+        }
+        if (leveled) {
+          const msg = getLang() === 'pt'
+            ? '⚡ SUBIU PARA O NÍVEL ' + store.prog.level + '! (+50 💎)'
+            : (getLang() === 'es'
+              ? '⚡ ¡SUBISTE AL NIVEL ' + store.prog.level + '! (+50 💎)'
+              : '⚡ LEVEL UP! LEVEL ' + store.prog.level + ' (+50 💎)');
+          showToast(msg, '#facc15');
+          CG.happytime();
+        }
+        checkAchievements();
+        saveStore();
+        updateProgPill();
+      }
+
+      function updateProgPill() {
+        const lvlEl = document.getElementById('hub-prog-lvl');
+        const shEl = document.getElementById('hub-prog-shards');
+        const dotEl = document.getElementById('hub-prog-dot');
+        if (!lvlEl || !shEl || !dotEl) return;
+        lvlEl.textContent = '⚡LV ' + store.prog.level;
+        shEl.textContent = '💎' + store.prog.shards;
+        const hasPending = canClaimDailyStreak() || getDailyMissions().some(m => m.cur >= m.goal && !store.prog.dailyClaimed[m.id]);
+        dotEl.classList.toggle('show', hasPending);
+      }
+
+      function toggleBrowserFullscreen() {
+        const docEl = document.documentElement;
+        const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        try {
+          if (!isFS) {
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+            if (req) {
+              const res = req.call(docEl);
+              if (res && res.catch) res.catch(() => {});
+            }
+          } else {
+            const ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) {
+              const res = ex.call(document);
+              if (res && res.catch) res.catch(() => {});
+            }
+          }
+        } catch (e) {}
+        setTimeout(resizeCanvas, 160);
+      }
+
+      function updateFullscreenVisibility() {
+        const hide = CG.isCrazyGames();
+        const b1 = document.getElementById('btn-hub-fs');
+        const b2 = document.getElementById('hud-fs-btn');
+        if (b1) b1.style.display = hide ? 'none' : 'flex';
+        if (b2) b2.style.display = hide ? 'none' : 'inline-block';
       }
 
       function getLang() {
@@ -777,7 +1240,7 @@
       }
 
       function playDrum(type, time, vol, isBgm) {
-        if (store.settings.muted || !audioCtx) return;
+        if (isAudioSilenced() || !audioCtx) return;
         const mult = isBgm ? store.settings.bgmVol : store.settings.sfxVol;
         if (mult <= 0.01) return;
         const v = (vol || 0.25) * mult;
@@ -815,7 +1278,7 @@
       }
 
       function playSynth(freq, time, dur, wave, vol, slideTo, isBgm) {
-        if (store.settings.muted || !audioCtx || !freq) return;
+        if (isAudioSilenced() || !audioCtx || !freq) return;
         const mult = isBgm ? store.settings.bgmVol : store.settings.sfxVol;
         if (mult <= 0.01) return;
         const v = (vol || 0.12) * mult;
@@ -855,23 +1318,22 @@
 
       function tickHubMusic() {
         if (appState !== 'HUB') return;
-        if (audioCtx && audioCtx.state === 'running' && !store.settings.muted && store.settings.bgmVol > 0.01) {
+        const tr = MUSIC_TRACKS.find(x => x.id === store.prog.activeTrack) || MUSIC_TRACKS[0];
+        if (audioCtx && audioCtx.state === 'running' && !isAudioSilenced() && store.settings.bgmVol > 0.01) {
           const now = audioCtx.currentTime;
           const s = hubBgmStep % 16;
           if (s % 4 === 0) { playDrum('kick', now, 0.28, true); bgPulse = 1; }
           if (s % 8 === 4) playDrum('snare', now, 0.16, true);
           if (s % 2 === 1) playDrum('hat', now, 0.09, true);
 
-          playSynth(HUB_BASS[s], now, 0.13, 'sawtooth', 0.08, null, true);
-          if (HUB_LEAD[s] > 0) {
-            playSynth(HUB_LEAD[s], now, 0.22, 'triangle', 0.09, null, true);
-          }
-          playSynth(HUB_ARP[s], now, 0.09, 'sine', 0.045, null, true);
+          if (tr.bass[s] > 0) playSynth(tr.bass[s], now, 0.13, 'sawtooth', 0.08, null, true);
+          if (tr.lead[s] > 0) playSynth(tr.lead[s], now, 0.22, tr.wave || 'triangle', 0.09, null, true);
+          if (tr.arp[s] > 0) playSynth(tr.arp[s], now, 0.09, 'sine', 0.045, null, true);
         } else if (hubBgmStep % 4 === 0) {
           bgPulse = 0.85;
         }
         hubBgmStep++;
-        hubBgmTimer = setTimeout(tickHubMusic, 122);
+        hubBgmTimer = setTimeout(tickHubMusic, tr.stepMs || 122);
       }
 
       function startHubMusic() { stopHubMusic(); hubBgmStep = 0; tickHubMusic(); }
@@ -953,6 +1415,7 @@
         document.getElementById('hud-best-lbl').textContent = t('mp_p2');
         activeGame.init(null);
         updateHud(0, 0, t('mp_p1') + ' vs ' + t('mp_p2'));
+        CG.gameplayStart();
       }
 
       function checkSplitScreenMatchEnd() {
@@ -961,7 +1424,15 @@
         const s2 = Math.floor(mpState.p2Score);
         if (mpState.p1Over && mpState.p2Over) {
           appState = 'GAMEOVER';
+          CG.gameplayStop();
           recordMatchResult(activeGame.id, s1, '2P: ' + s1 + ' vs ' + s2);
+          store.prog.matchesPlayed++;
+          store.prog.dailyStats.matches++;
+          store.prog.dailyStats.scoreSum += s1;
+          if (!store.prog.gamesTried.includes(activeGame.id)) store.prog.gamesTried.push(activeGame.id);
+          if (!store.prog.dailyStats.gamesUsed.includes(activeGame.id)) store.prog.dailyStats.gamesUsed.push(activeGame.id);
+          grantRewards(30 + Math.min(120, Math.floor(s1 / 4)), (s1 > s2 ? 40 : 15) + Math.min(80, Math.floor(s1 / 10)));
+          if (s1 > s2) CG.happytime();
           let title = t('mp_draw');
           if (s1 > s2) title = '🏆 ' + t('mp_win');
           else if (s2 > s1) title = '💀 ' + t('mp_lose');
@@ -1052,7 +1523,11 @@
       function drawAnimatedHubBackground(dt) {
         bgTime += dt;
         if (bgPulse > 0) bgPulse = Math.max(0, bgPulse - dt * 3.2);
-        const theme = GAME_THEMES[store.selectedGame] || GAME_THEMES.piano;
+        const baseTheme = GAME_THEMES[store.selectedGame] || GAME_THEMES.piano;
+        const userTheme = COLOR_THEMES.find(x => x.id === store.prog.activeTheme);
+        const theme = (userTheme && userTheme.id !== 'cyber')
+          ? Object.assign({}, baseTheme, { primary: userTheme.primary, secondary: userTheme.secondary, bg1: userTheme.bg1, bg2: userTheme.bg2 })
+          : baseTheme;
 
         const grad = ctx.createLinearGradient(0, 0, screenW, screenH);
         grad.addColorStop(0, theme.bg1);
@@ -1292,7 +1767,8 @@
           ctx.strokeStyle = 'rgba(0, 243, 255, 0.35)'; ctx.lineWidth = 2; ctx.strokeRect(bX, 0, bW, H);
 
           for (let i = 0; i < tilesList.length; i++) {
-            const tl = tilesList[i], tx = bX + tl.lane * lW + 4, tw = lW - 8, color = this.laneColors[tl.lane];
+            const skinPal = getSkinPalette();
+            const tl = tilesList[i], tx = bX + tl.lane * lW + 4, tw = lW - 8, color = skinPal ? skinPal.lanes[tl.lane] : this.laneColors[tl.lane];
             if (!tl.hit) {
               ctx.save(); setGlow(color, 14); ctx.fillStyle = color;
               ctx.beginPath();
@@ -1550,10 +2026,12 @@
           ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.ellipse(shadowProj.x, shadowProj.y, 20 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
 
           const bp = this.project3D(bx, by, 1.8), r = Math.max(12, 18 * (bp.scale / 220));
-          const ballColor = isBoost ? '#facc15' : (fever >= 2 ? '#34d399' : '#ffffff');
-          ctx.save(); setGlow(isBoost ? '#facc15' : '#00f3ff', 22);
+          const skinPal = getSkinPalette();
+          const ballColor = isBoost ? '#facc15' : (fever >= 2 ? '#34d399' : (skinPal ? skinPal.primary : '#ffffff'));
+          const ballEdge = isBoost ? '#ff007f' : (skinPal ? skinPal.secondary : '#00f3ff');
+          ctx.save(); setGlow(isBoost ? '#facc15' : (skinPal ? skinPal.primary : '#00f3ff'), 22);
           const sphereGrad = ctx.createRadialGradient(bp.x - r * 0.3, bp.y - r * 0.3, r * 0.1, bp.x, bp.y, r);
-          sphereGrad.addColorStop(0, '#ffffff'); sphereGrad.addColorStop(0.55, ballColor); sphereGrad.addColorStop(1, isBoost ? '#ff007f' : '#00f3ff');
+          sphereGrad.addColorStop(0, '#ffffff'); sphereGrad.addColorStop(0.55, ballColor); sphereGrad.addColorStop(1, ballEdge);
           ctx.fillStyle = sphereGrad; ctx.beginPath(); ctx.arc(bp.x, bp.y, r, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
 
@@ -1697,7 +2175,8 @@
           bgGrad.addColorStop(0, '#060711'); bgGrad.addColorStop(1, '#101326');
           ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
 
-          const mainColor = 'hsl(' + curHue + ', 100%, 55%)';
+          const skinPal = getSkinPalette();
+          const mainColor = skinPal ? skinPal.primary : ('hsl(' + curHue + ', 100%, 55%)');
           ctx.strokeStyle = 'hsla(' + curHue + ', 100%, 55%, 0.16)'; ctx.lineWidth = 1;
           for (let x = -(netState ? 0 : this.gridOffset); x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, gY); ctx.lineTo(x - 45, H); ctx.stroke(); }
           for (let y = gY + 25; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
@@ -1892,11 +2371,14 @@
           ctx.translate(pX + pW / 2, pY + pH / 2);
           if (!netState) ctx.rotate(this.paddle.tilt);
           const hw = pW / 2, hh = pH / 2;
-          setGlow('#00f3ff', 20); ctx.fillStyle = '#072227'; ctx.beginPath();
+          const skinPal = getSkinPalette();
+          const padEdge = skinPal ? skinPal.primary : '#00f3ff';
+          const padCore = skinPal ? skinPal.secondary : '#10b981';
+          setGlow(padEdge, 20); ctx.fillStyle = '#072227'; ctx.beginPath();
           if (ctx.roundRect) ctx.roundRect(-hw, -hh, pW, pH, 10);
           else ctx.fillRect(-hw, -hh, pW, pH);
-          ctx.fill(); ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 2.5; ctx.stroke();
-          ctx.fillStyle = '#10b981'; ctx.fillRect(-hw + 6, -hh + 5, pW - 12, pH - 10);
+          ctx.fill(); ctx.strokeStyle = padEdge; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = padCore; ctx.fillRect(-hw + 6, -hh + 5, pW - 12, pH - 10);
           ctx.restore();
 
           for (let i = 0; i < itemsList.length; i++) {
@@ -2055,14 +2537,17 @@
           ctx.strokeStyle = 'rgba(168, 85, 247, 0.18)'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(cx, cy, pL, 0, Math.PI * 2); ctx.stroke();
 
+          const skinPal = getSkinPalette();
+          const pinCol = skinPal ? skinPal.primary : '#00f3ff';
+          const coreCol = skinPal ? skinPal.secondary : '#a855f7';
           for (let i = 0; i < pins.length; i++) {
             const a = pins[i] + curAng, x2 = cx + Math.cos(a) * pL, y2 = cy + Math.sin(a) * pL;
-            ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x2, y2); ctx.stroke();
-            setGlow('#00f3ff', 12); ctx.fillStyle = '#00f3ff'; ctx.beginPath(); ctx.arc(x2, y2, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+            ctx.strokeStyle = pinCol; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x2, y2); ctx.stroke();
+            setGlow(pinCol, 12); ctx.fillStyle = pinCol; ctx.beginPath(); ctx.arc(x2, y2, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
           }
 
           const r = cR + (netState ? 0 : this.corePulse);
-          setGlow('#a855f7', 24); ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+          setGlow(coreCol, 24); ctx.fillStyle = coreCol; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#060913'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
 
           ctx.fillStyle = '#fff'; ctx.font = '900 18px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -2203,9 +2688,12 @@
       }
 
       function updateMuteLabels() {
-        const isMuted = store.settings.muted;
+        const isMuted = store.settings.muted || CG.platformMuted;
+        const lang = getLang();
+        const lbl = lang === 'pt' ? (isMuted ? 'SOM: OFF' : 'SOM: ON')
+          : (lang === 'es' ? (isMuted ? 'SONIDO: OFF' : 'SONIDO: ON') : (isMuted ? 'SOUND: OFF' : 'SOUND: ON'));
         document.getElementById('btn-hub-music').textContent = isMuted ? '🔇' : '🎵';
-        document.getElementById('hud-mute-btn').textContent = isMuted ? 'SOM: OFF' : 'SOM: ON';
+        document.getElementById('hud-mute-btn').textContent = lbl;
       }
 
       function renderGamesStrip() {
@@ -2231,9 +2719,10 @@
 
       function updateHeroCard() {
         const gid = store.selectedGame;
-        const theme = GAME_THEMES[gid];
+        const baseTheme = GAME_THEMES[gid];
+        const userTheme = COLOR_THEMES.find(x => x.id === store.prog.activeTheme);
         const card = document.getElementById('hero-card');
-        card.style.borderColor = theme.primary;
+        card.style.borderColor = (userTheme && userTheme.id !== 'cyber') ? userTheme.primary : baseTheme.primary;
         document.getElementById('sel-title').textContent = tg(gid, 'name');
         document.getElementById('sel-desc').textContent = tg(gid, 'desc');
         document.getElementById('sel-best').textContent = getGameBest(gid);
@@ -2257,6 +2746,7 @@
         document.getElementById('hud-score-lbl').textContent = t('score');
         document.getElementById('hud-best-lbl').textContent = t('best_score');
         activeGame.init(useSaved ? store.saves[gid] : null);
+        CG.gameplayStart();
       }
 
       function returnToHub(saveCurrent) {
@@ -2264,6 +2754,7 @@
           store.saves[activeGame.id] = activeGame.getSaveState();
           saveStore();
         }
+        CG.gameplayStop();
         cleanupMultiplayer();
         activeGame = null;
         appState = 'HUB';
@@ -2287,14 +2778,33 @@
         }
 
         appState = 'GAMEOVER';
-        const isNewRecord = recordMatchResult(gid, finalScore, detailText);
+        CG.gameplayStop();
+        const pts = Math.floor(finalScore);
+        const isNewRecord = recordMatchResult(gid, pts, detailText);
+        if (isNewRecord) CG.happytime();
+
+        store.prog.matchesPlayed++;
+        store.prog.dailyStats.matches++;
+        store.prog.dailyStats.scoreSum += pts;
+        if (!store.prog.gamesTried.includes(gid)) store.prog.gamesTried.push(gid);
+        if (!store.prog.dailyStats.gamesUsed.includes(gid)) store.prog.dailyStats.gamesUsed.push(gid);
+
+        const xpEarned = Math.min(240, 20 + Math.floor(pts / 4));
+        const shardsEarned = Math.min(160, 12 + Math.floor(pts / 12) + (isNewRecord ? 25 : 0));
+        grantRewards(xpEarned, shardsEarned);
+
         const best = getGameBest(gid);
+        const xpPct = Math.min(100, Math.round((store.prog.xp / xpNeededForLevel(store.prog.level)) * 100));
+        const lang = getLang();
+        const dblLabel = '🎬 2x SHARDS (+' + shardsEarned + ' 💎)';
+        const shopLabel = lang === 'pt' ? '🛒 LOJA' : (lang === 'es' ? '🛒 TIENDA' : '🛒 SHOP');
+
         modalTitle.textContent = isNewRecord ? '🏆 ' + t('new_record') : t('game_over');
         modalBody.innerHTML = `
           <p style="font-size:14px; color:#cbd5e1; text-align:center; line-height:1.5;">${reasonText}</p>
           <div class="stat-grid">
             <div class="stat-card">
-              <div class="s-val">${Math.floor(finalScore)}</div>
+              <div class="s-val">${pts}</div>
               <div class="s-lbl">${t('score')}</div>
             </div>
             <div class="stat-card">
@@ -2302,13 +2812,39 @@
               <div class="s-lbl">${t('best_score')}</div>
             </div>
           </div>
-          <div class="action-row" style="margin-top:6px;">
+          <div class="reward-banner">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;">
+              <span style="color:#00f3ff">⚡ +${xpEarned} XP (LV ${store.prog.level})</span>
+              <span style="color:#facc15">💎 +${shardsEarned} SHARDS</span>
+            </div>
+            <div class="xp-track"><div class="xp-fill" style="width:${xpPct}%"></div></div>
+            <button class="shop-btn" id="go-double-btn" type="button">${dblLabel}</button>
+          </div>
+          <div class="action-row" style="margin-top:4px;">
             <button class="btn-play" id="go-retry-btn" type="button">${t('play_again')}</button>
+            <button class="btn-ghost" id="go-shop-btn" type="button">${shopLabel}</button>
             <button class="btn-ghost" id="go-hub-btn" type="button">${t('back_hub')}</button>
           </div>
         `;
         modalBackdrop.classList.remove('hidden');
-        document.getElementById('go-retry-btn').addEventListener('click', () => launchGame(gid, false));
+
+        const dblBtn = document.getElementById('go-double-btn');
+        dblBtn.addEventListener('click', () => {
+          dblBtn.disabled = true;
+          CG.showRewardedAd(
+            () => {
+              grantRewards(15, shardsEarned);
+              dblBtn.textContent = '✅ +' + shardsEarned + ' 💎!';
+              showToast('💎 +' + shardsEarned + ' Shards!', '#34d399');
+            },
+            () => { dblBtn.disabled = false; showToast('Ad unavailable', '#ef4444'); }
+          );
+        });
+        document.getElementById('go-retry-btn').addEventListener('click', () => {
+          if (store.prog.matchesPlayed % 3 === 0) CG.showMidgameAd(() => launchGame(gid, false));
+          else launchGame(gid, false);
+        });
+        document.getElementById('go-shop-btn').addEventListener('click', () => { returnToHub(false); openShopModal('themes'); });
         document.getElementById('go-hub-btn').addEventListener('click', () => returnToHub(false));
       }
 
@@ -2407,6 +2943,7 @@
         if (appState !== 'PLAYING' || !activeGame) return;
         if (mpState.active) { returnToHub(false); return; }
         appState = 'PAUSED';
+        CG.gameplayStop();
         modalTitle.textContent = t('paused_title');
         modalBody.innerHTML = `
           <p style="font-size:13.5px; color:#cbd5e1; text-align:center; line-height:1.5;">${t('paused_desc')}</p>
@@ -2417,7 +2954,7 @@
           </div>
         `;
         modalBackdrop.classList.remove('hidden');
-        document.getElementById('pm-resume').addEventListener('click', () => { closeModal(); appState = 'PLAYING'; });
+        document.getElementById('pm-resume').addEventListener('click', () => { closeModal(); appState = 'PLAYING'; CG.gameplayStart(); });
         document.getElementById('pm-restart').addEventListener('click', () => launchGame(activeGame.id, false));
         document.getElementById('pm-save-exit').addEventListener('click', () => returnToHub(true));
       }
@@ -2536,6 +3073,245 @@
 
       function closeModal() { modalBackdrop.classList.add('hidden'); }
 
+      function openShopModal(initialTab) {
+        initAudio();
+        playUiClick(760);
+        let tab = initialTab || 'daily';
+
+        function renderShop() {
+          const lang = getLang();
+          const L = lang === 'pt' ? {
+            title: 'LOJA & RECOMPENSAS', daily: 'DIÁRIAS', themes: 'TEMAS', skins: 'SKINS', music: 'MÚSICAS', ach: 'TROFÉUS',
+            streak: 'Sequência de 7 Dias', missions: 'Missões de Hoje', claim: 'RESGATAR', claimed: 'FEITO',
+            equip: 'USAR', equipped: 'EM USO', adBtn: '🎬 VER ANÚNCIO: +150 💎', noShards: 'Shards insuficientes!', day: 'Dia'
+          } : (lang === 'es' ? {
+            title: 'TIENDA Y RECOMPENSAS', daily: 'DIARIAS', themes: 'TEMAS', skins: 'SKINS', music: 'MÚSICA', ach: 'LOGROS',
+            streak: 'Racha de 7 Días', missions: 'Misiones de Hoy', claim: 'COBRAR', claimed: 'LISTO',
+            equip: 'USAR', equipped: 'ACTIVO', adBtn: '🎬 VER ANUNCIO: +150 💎', noShards: '¡Shards insuficientes!', day: 'Día'
+          } : {
+            title: 'SHOP & REWARDS', daily: 'DAILY', themes: 'THEMES', skins: 'SKINS', music: 'MUSIC', ach: 'TROPHIES',
+            streak: '7-Day Login Streak', missions: 'Daily Missions', claim: 'CLAIM', claimed: 'CLAIMED',
+            equip: 'EQUIP', equipped: 'ACTIVE', adBtn: '🎬 WATCH AD: +150 💎', noShards: 'Not enough Shards!', day: 'Day'
+          });
+
+          const xpPct = Math.min(100, Math.round((store.prog.xp / xpNeededForLevel(store.prog.level)) * 100));
+          modalTitle.textContent = '✨ ' + L.title;
+
+          let contentHtml = '';
+          if (tab === 'daily') {
+            const nextIdx = store.prog.streakDay % 7;
+            const ready = canClaimDailyStreak();
+            contentHtml = `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <strong style="font-size:13px;">🎁 ${L.streak}</strong>
+                <button class="shop-btn" id="shop-ad-btn" type="button">${L.adBtn}</button>
+              </div>
+              <div class="streak-grid">
+                ${DAILY_STREAK_REWARDS.map((rew, i) => {
+                  const isDone = i < nextIdx || (store.prog.streakDay >= 7 && !ready);
+                  const isReady = i === nextIdx && ready;
+                  return `<div class="streak-cell ${isReady ? 'ready' : (isDone ? 'done' : '')}">
+                    <span style="opacity:.75">${L.day} ${i + 1}</span>
+                    <strong>💎${rew}</strong>
+                    ${isReady ? `<button class="shop-btn" id="shop-claim-streak" type="button" style="padding:3px 6px;font-size:10px;">${L.claim}</button>` : `<span>${isDone ? '✅' : '🔒'}</span>`}
+                  </div>`;
+                }).join('')}
+              </div>
+              <strong style="display:block;font-size:13px;margin:14px 0 8px;">🎯 ${L.missions}</strong>
+              ${getDailyMissions().map(m => {
+                const done = m.cur >= m.goal;
+                const claimed = !!store.prog.dailyClaimed[m.id];
+                return `<div class="mission-row">
+                  <div>
+                    <div style="font-size:13px;font-weight:800;">${m.text}</div>
+                    <div style="font-size:11px;color:#94a3b8;">${m.cur}/${m.goal} • 💎+${m.reward}</div>
+                  </div>
+                  <button class="shop-btn ${claimed ? 'active' : (done ? '' : 'owned')}" data-mission="${m.id}" ${(!done || claimed) ? 'disabled' : ''}>
+                    ${claimed ? L.claimed : L.claim}
+                  </button>
+                </div>`;
+              }).join('')}
+            `;
+          } else if (tab === 'themes') {
+            contentHtml = `<div class="shop-grid">${COLOR_THEMES.map(th => {
+              const owned = store.prog.unlockedThemes.includes(th.id);
+              const active = store.prog.activeTheme === th.id;
+              return `<div class="shop-card ${active ? 'equipped' : ''}">
+                <div class="shop-swatch" style="background:linear-gradient(135deg,${th.primary},${th.secondary})"></div>
+                <strong style="font-size:12.5px;">${th.name}</strong>
+                <button class="shop-btn ${active ? 'active' : (owned ? 'owned' : '')}" data-theme="${th.id}">
+                  ${active ? L.equipped : (owned ? L.equip : '💎 ' + th.cost)}
+                </button>
+              </div>`;
+            }).join('')}</div>`;
+          } else if (tab === 'skins') {
+            contentHtml = `<div class="shop-grid">${VISUAL_SKINS.map(sk => {
+              const owned = store.prog.unlockedSkins.includes(sk.id);
+              const active = store.prog.activeSkin === sk.id;
+              return `<div class="shop-card ${active ? 'equipped' : ''}">
+                <div class="shop-swatch" style="background:${sk.preview}"></div>
+                <strong style="font-size:12.5px;">${sk.name}</strong>
+                <button class="shop-btn ${active ? 'active' : (owned ? 'owned' : '')}" data-skin="${sk.id}">
+                  ${active ? L.equipped : (owned ? L.equip : '💎 ' + sk.cost)}
+                </button>
+              </div>`;
+            }).join('')}</div>`;
+          } else if (tab === 'music') {
+            contentHtml = MUSIC_TRACKS.map(tr => {
+              const owned = store.prog.unlockedTracks.includes(tr.id);
+              const active = store.prog.activeTrack === tr.id;
+              return `<div class="mission-row" style="border-color:${active ? '#34d399' : 'rgba(255,255,255,0.1)'}">
+                <div>
+                  <div style="font-size:13.5px;font-weight:900;">🎵 ${tr.name}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${tr.bpm} BPM • Synthwave Procedural</div>
+                </div>
+                <button class="shop-btn ${active ? 'active' : (owned ? 'owned' : '')}" data-track="${tr.id}">
+                  ${active ? L.equipped : (owned ? L.equip : '💎 ' + tr.cost)}
+                </button>
+              </div>`;
+            }).join('');
+          } else {
+            contentHtml = ACHIEVEMENTS_LIST.map(a => {
+              const done = store.prog.achievementsClaimed.includes(a.id);
+              const nm = lang === 'pt' ? a.pt : (lang === 'es' ? a.es : a.en);
+              const ds = lang === 'pt' ? a.dPt : (lang === 'es' ? a.dEs : a.dEn);
+              return `<div class="mission-row" style="border-color:${done ? '#34d399' : 'rgba(255,255,255,0.1)'}">
+                <div>
+                  <div style="font-size:13px;font-weight:900;">${done ? '🏆' : '🔒'} ${nm}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${ds}</div>
+                </div>
+                <strong style="color:#facc15;font-size:12.5px;">💎 +${a.reward}</strong>
+              </div>`;
+            }).join('');
+          }
+
+          modalBody.innerHTML = `
+            <div class="reward-banner" style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;">
+                <span>⚡ LV ${store.prog.level} • ${getRankTitle(store.prog.level)}</span>
+                <span style="color:#facc15;">💎 ${store.prog.shards}</span>
+              </div>
+              <div class="xp-track"><div class="xp-fill" style="width:${xpPct}%"></div></div>
+            </div>
+            <div class="tabs" style="overflow-x:auto;margin-bottom:12px;">
+              <button class="tab-btn ${tab === 'daily' ? 'active' : ''}" data-stab="daily">🎁 ${L.daily}</button>
+              <button class="tab-btn ${tab === 'themes' ? 'active' : ''}" data-stab="themes">🎨 ${L.themes}</button>
+              <button class="tab-btn ${tab === 'skins' ? 'active' : ''}" data-stab="skins">✨ ${L.skins}</button>
+              <button class="tab-btn ${tab === 'music' ? 'active' : ''}" data-stab="music">🎵 ${L.music}</button>
+              <button class="tab-btn ${tab === 'ach' ? 'active' : ''}" data-stab="ach">🏆 ${L.ach}</button>
+            </div>
+            <div>${contentHtml}</div>
+          `;
+
+          modalBody.querySelectorAll('[data-stab]').forEach(btn => {
+            btn.addEventListener('click', () => { playUiClick(640); tab = btn.dataset.stab; renderShop(); });
+          });
+
+          const adBtn = document.getElementById('shop-ad-btn');
+          if (adBtn) {
+            adBtn.addEventListener('click', () => {
+              adBtn.disabled = true;
+              CG.showRewardedAd(
+                () => { grantRewards(30, 150); showToast('🎬 +150 💎 Shards!', '#34d399'); renderShop(); },
+                () => { adBtn.disabled = false; showToast('Ad unavailable', '#ef4444'); }
+              );
+            });
+          }
+
+          const claimStreak = document.getElementById('shop-claim-streak');
+          if (claimStreak) {
+            claimStreak.addEventListener('click', () => {
+              const rew = DAILY_STREAK_REWARDS[store.prog.streakDay % 7];
+              store.prog.lastClaimDate = getTodayKey();
+              store.prog.streakDay = (store.prog.streakDay % 7) + 1;
+              grantRewards(45, rew);
+              playUiClick(880);
+              showToast('🎁 +' + rew + ' 💎 & +45 XP!', '#facc15');
+              renderShop();
+            });
+          }
+
+          modalBody.querySelectorAll('[data-mission]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const m = getDailyMissions().find(x => x.id === btn.dataset.mission);
+              if (m && m.cur >= m.goal && !store.prog.dailyClaimed[m.id]) {
+                store.prog.dailyClaimed[m.id] = true;
+                grantRewards(50, m.reward);
+                playUiClick(920);
+                showToast('🎯 +' + m.reward + ' 💎!', '#34d399');
+                renderShop();
+              }
+            });
+          });
+
+          modalBody.querySelectorAll('[data-theme]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const th = COLOR_THEMES.find(x => x.id === btn.dataset.theme);
+              if (!th) return;
+              if (!store.prog.unlockedThemes.includes(th.id)) {
+                if (store.prog.shards < th.cost) return showToast(L.noShards, '#ef4444');
+                store.prog.shards -= th.cost;
+                store.prog.unlockedThemes.push(th.id);
+                CG.happytime();
+                showToast('🎨 ' + th.name + '!', '#34d399');
+              }
+              store.prog.activeTheme = th.id;
+              applyActiveTheme();
+              updateHeroCard();
+              checkAchievements();
+              saveStore();
+              updateProgPill();
+              playUiClick(780);
+              renderShop();
+            });
+          });
+
+          modalBody.querySelectorAll('[data-skin]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const sk = VISUAL_SKINS.find(x => x.id === btn.dataset.skin);
+              if (!sk) return;
+              if (!store.prog.unlockedSkins.includes(sk.id)) {
+                if (store.prog.shards < sk.cost) return showToast(L.noShards, '#ef4444');
+                store.prog.shards -= sk.cost;
+                store.prog.unlockedSkins.push(sk.id);
+                CG.happytime();
+                showToast('✨ ' + sk.name + '!', '#34d399');
+              }
+              store.prog.activeSkin = sk.id;
+              checkAchievements();
+              saveStore();
+              updateProgPill();
+              playUiClick(820);
+              renderShop();
+            });
+          });
+
+          modalBody.querySelectorAll('[data-track]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const tr = MUSIC_TRACKS.find(x => x.id === btn.dataset.track);
+              if (!tr) return;
+              if (!store.prog.unlockedTracks.includes(tr.id)) {
+                if (store.prog.shards < tr.cost) return showToast(L.noShards, '#ef4444');
+                store.prog.shards -= tr.cost;
+                store.prog.unlockedTracks.push(tr.id);
+                CG.happytime();
+                showToast('🎵 ' + tr.name + '!', '#34d399');
+              }
+              store.prog.activeTrack = tr.id;
+              checkAchievements();
+              saveStore();
+              updateProgPill();
+              startHubMusic();
+              playUiClick(860);
+              renderShop();
+            });
+          });
+        }
+
+        renderShop();
+        modalBackdrop.classList.remove('hidden');
+      }
+
       // Event Listeners dos Botões do Hub e HUD
       document.getElementById('btn-play-selected').addEventListener('click', () => launchGame(store.selectedGame, false));
       document.getElementById('btn-2p-selected').addEventListener('click', () => openMultiplayerModal(store.selectedGame));
@@ -2544,15 +3320,29 @@
       document.getElementById('btn-game-history').addEventListener('click', () => openLeaderboardModal(store.selectedGame, 'history'));
       document.getElementById('btn-hub-global-rank').addEventListener('click', () => openLeaderboardModal('all', 'records'));
       document.getElementById('btn-hub-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-hub-shop').addEventListener('click', () => openShopModal('daily'));
+      document.getElementById('btn-hub-fs').addEventListener('click', toggleBrowserFullscreen);
+      document.getElementById('hud-fs-btn').addEventListener('click', toggleBrowserFullscreen);
+      document.addEventListener('fullscreenchange', () => setTimeout(resizeCanvas, 120));
 
-      function toggleMute() { initAudio(); store.settings.muted = !store.settings.muted; saveStore(); updateMuteLabels(); }
+      function toggleMute() {
+        initAudio();
+        if (CG.platformMuted) {
+          showToast(getLang() === 'pt' ? 'Áudio silenciado pela plataforma' : 'Audio muted by platform', '#facc15');
+          updateMuteLabels();
+          return;
+        }
+        store.settings.muted = !store.settings.muted;
+        saveStore();
+        updateMuteLabels();
+      }
       document.getElementById('btn-hub-music').addEventListener('click', toggleMute);
       document.getElementById('hud-mute-btn').addEventListener('click', toggleMute);
       document.getElementById('hud-pause-btn').addEventListener('click', openPauseModal);
       document.getElementById('hud-hub-btn').addEventListener('click', () => returnToHub(true));
 
       document.getElementById('modal-close-btn').addEventListener('click', () => {
-        if (appState === 'PAUSED') { closeModal(); appState = 'PLAYING'; }
+        if (appState === 'PAUSED') { closeModal(); appState = 'PLAYING'; CG.gameplayStart(); }
         else if (appState === 'GAMEOVER') { returnToHub(false); }
         else { cleanupMultiplayer(); closeModal(); }
       });
@@ -2574,7 +3364,35 @@
       window.addEventListener('pointerup', () => {
         if (appState === 'PLAYING' && activeGame && activeGame.onPointerUp) activeGame.onPointerUp();
       });
+      // Bloqueio de scroll exigido pela CrazyGames
+      window.addEventListener('wheel', (e) => {
+        if (!e.target.closest('.modal-box')) e.preventDefault();
+      }, { passive: false });
+
+      const skinTrail = [];
+      function spawnSkinTouch(x, y, burst) {
+        const pal = getSkinPalette();
+        if (!pal) return;
+        const count = Math.max(1, Math.floor((burst ? 7 : 2) * gfxConfig.particleMult));
+        for (let i = 0; i < count; i++) {
+          skinTrail.push({
+            x, y,
+            vx: (Math.random() - 0.5) * (burst ? 4.5 : 1.8),
+            vy: (Math.random() - 0.5) * (burst ? 4.5 : 1.8),
+            r: (burst ? 4.5 : 3) + Math.random() * 2.5,
+            a: 0.9,
+            c: i % 2 === 0 ? pal.primary : pal.secondary
+          });
+        }
+        if (skinTrail.length > 60) skinTrail.splice(0, skinTrail.length - 60);
+      }
+      window.addEventListener('pointerdown', (e) => spawnSkinTouch(e.clientX, e.clientY, true), { passive: true });
+      window.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') spawnSkinTouch(e.clientX, e.clientY, false); }, { passive: true });
+
       window.addEventListener('keydown', (e) => {
+        if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+          if (!['INPUT', 'TEXTAREA'].includes(document.activeElement && document.activeElement.tagName)) e.preventDefault();
+        }
         keysPressed[e.code] = true;
         initAudio();
         if (appState === 'PLAYING' && activeGame) {
@@ -2595,9 +3413,14 @@
       window.addEventListener('keyup', (e) => { keysPressed[e.code] = false; });
 
       window.addEventListener('visibilitychange', () => {
-        if (document.hidden && appState === 'PLAYING' && activeGame && !mpState.active) {
-          store.saves[activeGame.id] = activeGame.getSaveState();
-          saveStore();
+        if (document.hidden) {
+          if (audioCtx && audioCtx.state === 'running') { try { audioCtx.suspend(); } catch (e) {} }
+          if (appState === 'PLAYING' && activeGame && !mpState.active) {
+            store.saves[activeGame.id] = activeGame.getSaveState();
+            saveStore();
+          }
+        } else {
+          if (audioCtx && audioCtx.state === 'suspended' && !isAudioSilenced()) { try { audioCtx.resume(); } catch (e) {} }
         }
       });
 
@@ -2615,7 +3438,7 @@
         if (appState === 'HUB') {
           drawAnimatedHubBackground(dt);
         } else if (activeGame) {
-          if (appState === 'PLAYING') {
+          if (appState === 'PLAYING' && !CG.adPaused) {
             activeGame.update(dtScale, dt);
           }
 
@@ -2635,13 +3458,36 @@
           }
         }
 
+        if (skinTrail.length > 0) {
+          for (let i = skinTrail.length - 1; i >= 0; i--) {
+            const p = skinTrail[i];
+            p.x += p.vx * dtScale; p.y += p.vy * dtScale; p.a -= 0.04 * dtScale;
+            if (p.a <= 0) { skinTrail.splice(i, 1); continue; }
+            ctx.save(); ctx.globalAlpha = Math.max(0, p.a); ctx.fillStyle = p.c;
+            setGlow(p.c, 10); ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.a, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          }
+        }
+
         requestAnimationFrame(mainLoop);
       }
 
+      // Contador de tempo jogado para missões diárias
+      setInterval(() => {
+        if (!document.hidden && appState === 'PLAYING' && !CG.adPaused) {
+          store.prog.playSeconds += 5;
+          store.prog.dailyStats.playSec += 5;
+          saveStore();
+        }
+      }, 5000);
+
       // Inicialização
+      applyActiveTheme();
       applyGraphicsSettings();
       applyTranslations();
+      updateProgPill();
+      updateFullscreenVisibility();
       startHubMusic();
+      CG.init();
       requestAnimationFrame(mainLoop);
     })();
   </script>
