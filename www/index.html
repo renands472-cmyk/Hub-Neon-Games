@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NEON GAMES - ARCADE HUB</title>
-  <!-- PeerJS via CDN para Multiplayer P2P direto entre dispositivos sem servidor -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#050410" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -23,105 +22,76 @@
       --secondary: #ec4899;
       --accent: #facc15;
       --bg-dark: #050410;
-      --glass: rgba(12, 10, 28, 0.72);
+      --glass: rgba(12, 10, 28, 0.68);
       --glass-border: rgba(255, 255, 255, 0.14);
     }
     html, body {
-      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+      width: 100%; height: 100%; overflow: hidden;
       background: var(--bg-dark); color: #fff;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       touch-action: none;
     }
     canvas#main-canvas {
       position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+      touch-action: none;
     }
 
-    /* ==================== HUD IN-GAME (ZERO SOBREPOSIÇÃO) ==================== */
+    /* HUD IN-GAME MINIMALISTA (SEM SOBREPOSIÇÃO NA VERTICAL) */
     #game-hud {
       position: fixed; top: 0; left: 0; width: 100%;
       padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
-      display: grid; grid-template-columns: minmax(72px, auto) 1fr minmax(72px, auto);
-      align-items: start; gap: 6px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
       pointer-events: none; z-index: 15; transition: opacity 0.25s ease;
     }
     #game-hud.hidden { opacity: 0; pointer-events: none; }
     .hud-group {
       display: flex; flex-direction: column; gap: 1px;
-      background: rgba(6, 5, 18, 0.68); padding: 5px 10px; border-radius: 12px;
+      background: rgba(6, 5, 18, 0.62); padding: 6px 11px; border-radius: 14px;
       backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.12);
-      min-width: 0;
+      flex-shrink: 0; min-width: 68px;
     }
-    .hud-label { font-size: 8.5px; font-weight: 800; letter-spacing: 1.2px; color: rgba(255, 255, 255, 0.68); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hud-value { font-size: clamp(17px, 3.8vw, 26px); font-weight: 900; text-shadow: 0 0 12px var(--primary); line-height: 1.05; }
-    .hud-center { display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: auto; min-width: 0; }
+    .hud-label { font-size: 9px; font-weight: 800; letter-spacing: 1.4px; color: rgba(255, 255, 255, 0.68); text-transform: uppercase; white-space: nowrap; }
+    .hud-value { font-size: clamp(18px, 4vw, 28px); font-weight: 900; text-shadow: 0 0 14px var(--primary); line-height: 1.05; }
+    .hud-center { display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: auto; min-width: 0; flex: 1; }
     #hud-badge {
-      background: rgba(10, 9, 26, 0.82); border: 1px solid var(--primary);
+      background: rgba(10, 9, 26, 0.8); border: 1px solid var(--primary);
       padding: 3px 10px; border-radius: 20px; font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px;
-      box-shadow: 0 0 10px rgba(0, 243, 255, 0.28); backdrop-filter: blur(8px);
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.28); backdrop-filter: blur(8px);
       max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .hud-actions { display: flex; gap: 5px; flex-wrap: nowrap; justify-content: center; }
+    .hud-actions { display: flex; gap: 5px; justify-content: center; flex-wrap: nowrap; }
     .hud-btn {
-      pointer-events: auto; background: rgba(10, 9, 26, 0.84); border: 1px solid rgba(255,255,255,0.22);
-      color: #fff; padding: 5px 9px; border-radius: 12px; font-size: 11px; font-weight: 800; letter-spacing: 0.6px;
+      pointer-events: auto; background: rgba(10, 9, 26, 0.82); border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; padding: 5px 10px; border-radius: 14px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.8px;
       cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.12s, border-color 0.2s;
-      white-space: nowrap; line-height: 1.1;
+      white-space: nowrap;
     }
     .hud-btn:hover { border-color: var(--primary); }
-    .hud-btn:active { transform: scale(0.93); }
+    .hud-btn:active { transform: scale(0.94); }
 
-    /* ==================== HUB PRINCIPAL ESTILO ARCADE / SUBWAY SURFERS ==================== */
+    /* HUB PRINCIPAL CLEAN (FLEXBOX PURO - ADAPTA 100% VERTICAL E HORIZONTAL) */
     .screen-layer {
-      position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; z-index: 20;
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: 8px;
-      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-      background: radial-gradient(circle at 50% 42%, rgba(12, 9, 30, 0.2) 0%, rgba(4, 3, 12, 0.74) 100%);
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 10px;
+      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      background: radial-gradient(circle at 50% 42%, rgba(12, 9, 30, 0.22) 0%, rgba(4, 3, 12, 0.78) 100%);
       transition: opacity 0.28s ease, transform 0.28s ease;
-      overflow: hidden;
+      overflow-x: hidden; overflow-y: auto;
+      touch-action: pan-y; -webkit-overflow-scrolling: touch;
     }
     .screen-layer.hidden { opacity: 0; pointer-events: none; transform: scale(1.02); }
 
-    /* ZONA 1: TOP BAR LIMPA (PERFIL/MOEDAS À ESQUERDA + UTILITÁRIOS À DIREITA) */
+    /* TOP BAR ULTRA CLEAN (SOMENTE LOGO + 3 BOTÕES COMPACTOS = ZERO COLISÃO) */
     .hub-topbar {
-      width: 100%; max-width: 920px; margin: 0 auto;
+      width: 100%; max-width: 920px; flex-shrink: 0;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      min-height: 40px;
     }
-    .top-profile {
-      display: flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 1;
+    .brand-logo {
+      font-size: clamp(17px, 4.8vw, 28px); font-weight: 900; letter-spacing: 3px; white-space: nowrap;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .level-chip {
-      display: flex; flex-direction: column; gap: 3px;
-      background: var(--glass); border: 1.5px solid var(--primary); color: #fff;
-      padding: 5px 10px; border-radius: 14px; cursor: pointer;
-      backdrop-filter: blur(12px); min-width: 68px;
-      box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 28%, transparent);
-      transition: transform 0.14s ease;
-    }
-    .level-chip:active { transform: scale(0.95); }
-    .level-chip-top { font-size: 11px; font-weight: 900; letter-spacing: 0.6px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .mini-xp { width: 100%; height: 4px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
-    .mini-xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s ease; }
-
-    .shards-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--glass); border: 1.5px solid var(--accent); color: #fff;
-      padding: 6px 8px 6px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 900;
-      cursor: pointer; backdrop-filter: blur(12px); white-space: nowrap;
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
-      transition: transform 0.14s ease;
-    }
-    .shards-chip:active { transform: scale(0.95); }
-    .shards-plus {
-      width: 19px; height: 19px; border-radius: 50%;
-      background: linear-gradient(135deg, #34d399, #00f3ff); color: #041510;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 900; line-height: 1;
-    }
-
-    .topbar-controls { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .topbar-controls { display: flex; gap: 7px; align-items: center; flex-shrink: 0; }
     .icon-btn {
       background: var(--glass); border: 1px solid var(--glass-border); color: #fff;
       width: 38px; height: 38px; border-radius: 50%; font-size: 16px;
@@ -129,149 +99,148 @@
       transition: all 0.16s ease; flex-shrink: 0;
     }
     .icon-btn:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: 0 0 14px rgba(0, 243, 255, 0.35); }
-    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn:active { transform: scale(0.94); }
 
-    /* ZONA 2: PALCO CENTRAL (LOGO + SELETOR DE JOGO EM LINHA ÚNICA + CARTÃO DE JOGAR) */
+    /* ÁREA CENTRAL (BARRA DE NÍVEL/MOEDAS + PÍLULAS DE JOGOS + HERO CARD ORIGINAL) */
     .hub-center {
-      width: 100%; max-width: 780px; margin: 0 auto;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 12px; min-height: 0; width: 100%;
-    }
-    .hub-brand-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
-    }
-    .brand-logo {
-      font-size: clamp(22px, 6vw, 34px); font-weight: 900; letter-spacing: 4px; line-height: 1;
-      background: linear-gradient(90deg, var(--primary), #ffffff 50%, var(--secondary));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 16px color-mix(in srgb, var(--primary) 45%, transparent));
+      width: 100%; max-width: 680px; margin: auto 0; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
 
-    /* SELETOR DE JOGOS EM FAIXA HORIZONTAL ÚNICA (NUNCA EMPILHA POR CIMA) */
-    .games-strip-wrap {
-      width: 100%; max-width: 680px;
-      display: flex; align-items: center; justify-content: center;
+    /* FAIXA DE PROGRESSO (NÍVEL + XP + MOEDAS SHARDS SEMPRE VISÍVEL) */
+    .status-strip {
+      width: 100%; max-width: 540px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
+    .level-chip {
+      flex: 1; min-width: 0; max-width: 240px;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--glass); border: 1px solid color-mix(in srgb, var(--primary) 60%, transparent);
+      color: #fff; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      backdrop-filter: blur(12px); transition: transform 0.14s ease;
+    }
+    .level-chip:active { transform: scale(0.96); }
+    .level-chip-txt { font-size: 11.5px; font-weight: 900; letter-spacing: 0.5px; white-space: nowrap; }
+    .mini-xp { flex: 1; min-width: 36px; height: 5px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
+    .mini-xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s ease; }
+
+    .shards-chip {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+      background: var(--glass); border: 1.5px solid var(--accent); color: #fff;
+      padding: 5px 7px 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 900;
+      cursor: pointer; backdrop-filter: blur(12px); white-space: nowrap;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.24); transition: transform 0.14s ease;
+    }
+    .shards-chip:active { transform: scale(0.96); }
+    .shards-plus {
+      width: 19px; height: 19px; border-radius: 50%;
+      background: linear-gradient(135deg, #34d399, #00f3ff); color: #041510;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900; line-height: 1;
+    }
+
+    /* PÍLULAS DE JOGOS COMPACTAS (QUEBRAM DE LINHA LIMPO SEM ESTOURAR A TELA) */
     .games-strip {
-      width: 100%; display: flex; justify-content: safe center; gap: 8px;
-      flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px;
-      scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x;
-      scroll-snap-type: x proximity;
+      width: 100%; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
     }
-    .games-strip::-webkit-scrollbar { display: none; }
     .game-pill {
-      flex: 0 0 auto; scroll-snap-align: center;
       background: var(--glass); border: 1.5px solid var(--glass-border);
       border-radius: 14px; padding: 8px 13px; cursor: pointer;
-      backdrop-filter: blur(12px); transition: all 0.18s ease;
-      display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.78);
-      font-size: 12px; font-weight: 800; letter-spacing: 0.5px; white-space: nowrap;
+      backdrop-filter: blur(12px); transition: all 0.2s ease;
+      display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.78);
+      font-size: 12px; font-weight: 800; letter-spacing: 0.6px; white-space: nowrap;
     }
     .game-pill:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
     .game-pill.selected {
-      background: rgba(18, 16, 44, 0.92);
-      border-color: var(--pill-color, var(--primary));
+      background: rgba(18, 16, 42, 0.9);
+      border-color: var(--pill-color, #00f3ff);
       color: #fff;
-      box-shadow: 0 0 18px color-mix(in srgb, var(--pill-color, var(--primary)) 45%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--pill-color, #00f3ff) 45%, transparent);
+      transform: translateY(-1px) scale(1.02);
     }
     .pill-icon { font-size: 15px; line-height: 1; }
 
-    /* CARTÃO CENTRAL DO JOGO SELECIONADO (FOCO TOTAL EM JOGAR) */
+    /* HERO CARD DO JOGO SELECIONADO (ESTILO ORIGINAL CLEAN) */
     .hero-card {
-      width: 100%; max-width: 480px; background: rgba(10, 9, 26, 0.8);
-      border: 1.5px solid var(--primary); border-radius: 24px; padding: 18px 18px;
+      width: 100%; max-width: 540px; background: rgba(10, 9, 26, 0.78);
+      border: 1.5px solid var(--primary); border-radius: 26px; padding: 20px 18px;
       backdrop-filter: blur(18px);
-      box-shadow: 0 14px 40px rgba(0,0,0,0.6), 0 0 28px color-mix(in srgb, var(--primary) 22%, transparent);
+      box-shadow: 0 16px 44px rgba(0,0,0,0.65), 0 0 28px color-mix(in srgb, var(--primary) 22%, transparent);
       display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
     }
-    .hero-header-row {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .nav-arrow {
-      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
-      color: #fff; font-size: 18px; font-weight: 900; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: all 0.14s ease;
-    }
-    .nav-arrow:hover { border-color: var(--primary); background: rgba(0,243,255,0.16); }
-    .nav-arrow:active { transform: scale(0.92); }
-    .hero-title-group { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .hero-title {
-      font-size: clamp(20px, 5.2vw, 32px); font-weight: 900; letter-spacing: 2px; color: #fff; line-height: 1.1;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+      font-size: clamp(22px, 6vw, 34px); font-weight: 900; letter-spacing: 2.5px; color: #fff; line-height: 1.1;
     }
     .hero-desc {
-      font-size: 12.5px; color: #cbd5e1; line-height: 1.4; max-width: 380px;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      font-size: 12.5px; color: #cbd5e1; line-height: 1.45; max-width: 420px;
     }
     .hero-stats {
       display: inline-flex; align-items: center; gap: 12px; font-size: 11.5px; font-weight: 800; color: #94a3b8;
-      background: rgba(255,255,255,0.05); padding: 5px 14px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05); padding: 5px 14px; border-radius: 20px;
     }
     .hero-stats strong { color: #fff; }
 
-    /* BOTÕES PRINCIPAIS DE AÇÃO (ESTILO JOGAR EM DESTAQUE) */
+    /* BOTÕES PRINCIPAIS CLEAN (NUNCA ESTOURAM EM TELAS ESTREITAS) */
     .primary-actions {
-      width: 100%; display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px;
+      width: 100%; display: flex; justify-content: center; gap: 10px;
     }
     .btn-play {
-      width: 100%; padding: 14px 16px;
-      font-size: 14.5px; font-weight: 900; letter-spacing: 1.8px; color: #050410;
-      background: linear-gradient(90deg, var(--primary), var(--secondary)); border: none; border-radius: 16px;
-      cursor: pointer; box-shadow: 0 6px 22px color-mix(in srgb, var(--primary) 45%, transparent);
-      transition: transform 0.14s, filter 0.2s; white-space: nowrap;
+      flex: 1.25 1 0; min-width: 0; padding: 13px 14px;
+      font-size: 13.5px; font-weight: 900; letter-spacing: 1.4px; color: #050410;
+      background: linear-gradient(90deg, var(--primary), var(--secondary)); border: none; border-radius: 50px;
+      cursor: pointer; box-shadow: 0 0 22px color-mix(in srgb, var(--primary) 45%, transparent);
+      transition: transform 0.14s, filter 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .btn-play:hover { filter: brightness(1.1); }
     .btn-play:active { transform: scale(0.96); }
 
     .btn-2p {
-      width: 100%; padding: 14px 10px;
+      flex: 1 1 0; min-width: 0; padding: 13px 10px;
       font-size: 12.5px; font-weight: 900; letter-spacing: 1px; color: #fff;
-      background: rgba(236, 72, 153, 0.2); border: 1.5px solid var(--secondary); border-radius: 16px;
-      cursor: pointer; box-shadow: 0 4px 16px rgba(236, 72, 153, 0.25);
-      transition: all 0.14s; white-space: nowrap;
+      background: rgba(236, 72, 153, 0.18); border: 1.5px solid var(--secondary); border-radius: 50px;
+      cursor: pointer; box-shadow: 0 0 16px rgba(236, 72, 153, 0.28);
+      transition: all 0.14s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .btn-2p:hover { background: rgba(236, 72, 153, 0.34); }
+    .btn-2p:hover { background: rgba(236, 72, 153, 0.32); }
     .btn-2p:active { transform: scale(0.96); }
 
     .resume-row { width: 100%; display: flex; justify-content: center; }
     .btn-ghost {
-      padding: 8px 14px; font-size: 11.5px; font-weight: 800; letter-spacing: 1px; color: #cbd5e1;
+      padding: 8px 15px; font-size: 11.5px; font-weight: 800; letter-spacing: 1px; color: #cbd5e1;
       background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 50px;
       cursor: pointer; transition: all 0.14s; white-space: nowrap;
     }
     .btn-ghost:hover { border-color: var(--primary); color: #fff; background: rgba(255,255,255,0.13); }
 
-    /* ZONA 3: DOCK INFERIOR ESTILO SUBWAY SURFERS (LOJA, SKINS, DIÁRIAS, MÚSICAS, PLACAR) */
+    /* BARRA INFERIOR DE LOJA E DESBLOQUEÁVEIS (ESTILO SUBWAY SURFERS, SEMPRE VISÍVEL) */
     .hub-dock {
-      width: 100%; max-width: 560px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+      width: 100%; max-width: 540px; flex-shrink: 0;
+      display: flex; align-items: stretch; gap: 6px;
       background: rgba(10, 9, 26, 0.86); border: 1px solid rgba(255,255,255,0.14);
       border-radius: 20px; padding: 6px; backdrop-filter: blur(16px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
     .dock-btn {
-      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; padding: 8px 4px; border-radius: 14px;
+      flex: 1 1 0; min-width: 0; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 8px 3px; border-radius: 14px;
       background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-      color: #e2e8f0; cursor: pointer; transition: all 0.15s ease; min-width: 0;
+      color: #e2e8f0; cursor: pointer; transition: all 0.15s ease;
     }
-    .dock-btn:hover { background: rgba(255,255,255,0.11); border-color: var(--primary); color: #fff; }
+    .dock-btn:hover { background: rgba(255,255,255,0.12); border-color: var(--primary); color: #fff; }
     .dock-btn:active { transform: scale(0.94); }
-    .dock-icon { font-size: 20px; line-height: 1; }
+    .dock-icon { font-size: 19px; line-height: 1; }
     .dock-label {
-      font-size: 9.5px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase;
+      font-size: 9.5px; font-weight: 900; letter-spacing: 0.3px; text-transform: uppercase;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
     .dock-btn.featured {
       background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(236, 72, 153, 0.28));
       border: 1.5px solid var(--accent); color: #fff;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.28);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.28);
     }
     .dock-badge {
-      position: absolute; top: 5px; right: 7px;
+      position: absolute; top: 4px; right: 6px;
       width: 9px; height: 9px; border-radius: 50%;
       background: #ff2e63; box-shadow: 0 0 8px #ff2e63;
       border: 1.5px solid #0a091a; display: none;
@@ -279,10 +248,10 @@
     .dock-badge.show { display: block; animation: pulseDot 1.3s infinite; }
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.28); }
+      50% { transform: scale(1.25); }
     }
 
-    /* ==================== MODAIS (LOJA, PLACAR, CONFIGS, 2P, GAME OVER) ==================== */
+    /* MODAIS (LOJA, PLACAR, HISTÓRICO, CONFIGURAÇÕES, MULTIPLAYER 2P, GAME OVER) */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 40;
       background: rgba(4, 3, 12, 0.84); backdrop-filter: blur(14px);
@@ -290,14 +259,14 @@
     }
     .modal-backdrop.hidden { display: none; }
     .modal-box {
-      width: 100%; max-width: 490px; max-height: 86dvh; overflow-y: auto;
-      background: #0c0a20; border: 1.5px solid var(--primary); border-radius: 22px;
+      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+      background: #0c0a20; border: 1.5px solid var(--primary); border-radius: 24px;
       padding: 20px; box-shadow: 0 0 40px rgba(0, 243, 255, 0.28);
       display: flex; flex-direction: column; gap: 14px;
       touch-action: pan-y; -webkit-overflow-scrolling: touch;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; gap: 8px; }
-    .modal-title { font-size: 16.5px; font-weight: 900; letter-spacing: 1.6px; color: var(--primary); }
+    .modal-title { font-size: 16.5px; font-weight: 900; letter-spacing: 1.5px; color: var(--primary); }
     .close-btn {
       background: rgba(255,255,255,0.1); border: none; color: #fff; width: 32px; height: 32px; flex-shrink: 0;
       border-radius: 50%; font-size: 15px; font-weight: 900; cursor: pointer;
@@ -305,7 +274,7 @@
     .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; padding-bottom: 2px; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      flex: 1 0 auto; padding: 8px 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+      flex: 1 0 auto; padding: 8px 10px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.14);
       background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
     .tab-btn.active { background: var(--primary); color: #050410; border-color: var(--primary); }
@@ -321,7 +290,7 @@
     .setting-hint { font-size: 11px; color: #94a3b8; }
     select.neon-select, input[type="range"].neon-range, input[type="text"].neon-input {
       background: #151234; color: #fff; border: 1px solid var(--primary); border-radius: 10px;
-      padding: 7px 10px; font-size: 12.5px; font-weight: 800; outline: none; max-width: 170px;
+      padding: 7px 10px; font-size: 12.5px; font-weight: 800; outline: none; max-width: 165px;
     }
     input[type="text"].neon-input { text-transform: uppercase; letter-spacing: 3px; text-align: center; font-size: 18px; width: 140px; }
     .room-code-box {
@@ -337,12 +306,12 @@
     .stat-card .s-val { font-size: 22px; font-weight: 900; color: var(--primary); }
     .stat-card .s-lbl { font-size: 10px; letter-spacing: 1.5px; color: #94a3b8; margin-top: 2px; }
 
-    /* COMPONENTES DA LOJA E PROGRESSÃO */
+    /* LOJA, PROGRESSÃO E TOAST */
     .action-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; width: 100%; }
-    .action-row .btn-play { max-width: 210px; flex: 1 1 140px; }
+    .action-row .btn-play { max-width: 210px; flex: 1 1 130px; }
     .xp-track { width: 100%; height: 7px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
     .xp-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s ease; }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 9px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 9px; }
     .shop-card {
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
       border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; text-align: center;
@@ -388,41 +357,43 @@
     }
     .neon-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* ==================== AJUSTES FINOS PARA CELULAR VERTICAL ESTREITO ==================== */
+    /* CELULAR VERTICAL ESTREITO */
     @media (max-width: 480px) {
+      .screen-layer { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px; gap: 8px; }
+      .brand-logo { font-size: 18px; letter-spacing: 2px; }
       .icon-btn { width: 34px; height: 34px; font-size: 14px; }
-      .level-chip { padding: 4px 8px; min-width: 60px; }
-      .level-chip-top { font-size: 10.5px; }
-      .shards-chip { padding: 5px 7px 5px 9px; font-size: 11.5px; }
-      .hero-card { padding: 15px 14px; gap: 10px; border-radius: 20px; }
-      .btn-play { padding: 13px 12px; font-size: 13.5px; }
-      .btn-2p { padding: 13px 8px; font-size: 11.5px; }
-      .dock-btn { padding: 7px 2px; }
+      .hub-center { gap: 10px; }
+      .games-strip { gap: 6px; }
+      .game-pill { padding: 6px 10px; font-size: 11px; border-radius: 12px; gap: 5px; }
+      .pill-icon { font-size: 13.5px; }
+      .hero-card { padding: 16px 14px; gap: 10px; border-radius: 22px; }
+      .hero-desc { font-size: 12px; }
+      .btn-play { padding: 12px 10px; font-size: 12.5px; letter-spacing: 1px; }
+      .btn-2p { padding: 12px 8px; font-size: 11.5px; letter-spacing: 0.6px; }
+      .hub-dock { padding: 5px; gap: 4px; border-radius: 18px; }
+      .dock-btn { padding: 7px 2px; border-radius: 12px; }
       .dock-icon { font-size: 18px; }
       .dock-label { font-size: 8.5px; }
       #game-hud { padding: max(8px, env(safe-area-inset-top)) 8px 6px 8px; }
-      .hud-group { padding: 4px 8px; }
-      .hud-btn { padding: 5px 7px; font-size: 10px; }
+      .hud-group { padding: 4px 8px; min-width: 58px; }
+      .hud-btn { padding: 5px 8px; font-size: 10.5px; }
     }
 
-    /* ==================== AJUSTES PARA CELULAR HORIZONTAL (ALTURA CURTA) ==================== */
-    @media (max-height: 540px) {
+    /* CELULAR HORIZONTAL (TELA DEITADA / ALTURA CURTA) */
+    @media (max-height: 520px) {
       .screen-layer { gap: 6px; padding: max(6px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
-      .hub-brand-wrap { display: none; }
-      .hub-center { gap: 8px; }
-      .game-pill { padding: 6px 11px; font-size: 11.5px; }
-      .hero-card {
-        max-width: 660px; padding: 12px 16px; gap: 8px; border-radius: 18px;
-      }
+      .hub-center { gap: 7px; }
+      .status-strip { max-width: 620px; }
+      .game-pill { padding: 5px 10px; font-size: 11px; }
+      .hero-card { max-width: 620px; padding: 12px 16px; gap: 7px; border-radius: 18px; }
       .hero-title { font-size: 20px; }
-      .hero-desc { font-size: 11.5px; -webkit-line-clamp: 1; }
+      .hero-desc { font-size: 11.5px; }
       .hero-stats { padding: 3px 12px; font-size: 11px; }
-      .btn-play, .btn-2p { padding: 10px 14px; font-size: 12.5px; border-radius: 12px; }
-      .hub-dock { padding: 4px; border-radius: 14px; max-width: 660px; }
-      .dock-btn { flex-direction: row; gap: 6px; padding: 7px 6px; border-radius: 10px; }
-      .dock-icon { font-size: 16px; }
-      .dock-label { font-size: 10px; }
-      .dock-badge { top: 4px; right: 5px; }
+      .btn-play, .btn-2p { padding: 9px 12px; font-size: 12px; }
+      .hub-dock { max-width: 620px; padding: 4px; border-radius: 14px; }
+      .dock-btn { flex-direction: row; gap: 5px; padding: 6px 4px; border-radius: 10px; }
+      .dock-icon { font-size: 15px; }
+      .dock-label { font-size: 9.5px; }
     }
   </style>
 </head>
@@ -450,20 +421,10 @@
     </div>
   </div>
 
-  <!-- HUB PRINCIPAL ESTILO ARCADE / SUBWAY SURFERS -->
+  <!-- HUB PRINCIPAL CLEAN (FLEXBOX VERTICAL & HORIZONTAL + DOCK DE LOJA VISÍVEL) -->
   <div id="hub-screen" class="screen-layer">
-    <!-- ZONA 1: TOP BAR LIMPA (PERFIL + MOEDAS | UTILITÁRIOS) -->
     <div class="hub-topbar">
-      <div class="top-profile">
-        <button class="level-chip" id="btn-hub-level" type="button" title="Trophies & Level">
-          <span class="level-chip-top" id="hub-prog-lvl">⚡ LV 1</span>
-          <div class="mini-xp"><div class="mini-xp-fill" id="hub-xp-fill"></div></div>
-        </button>
-        <button class="shards-chip" id="btn-hub-shop" type="button" title="Shards & Daily Rewards">
-          <span id="hub-prog-shards">💎 100</span>
-          <span class="shards-plus">+</span>
-        </button>
-      </div>
+      <span class="brand-logo">NEON GAMES</span>
       <div class="topbar-controls">
         <button class="icon-btn" id="btn-hub-fs" type="button" title="Fullscreen">⛶</button>
         <button class="icon-btn" id="btn-hub-music" type="button" title="Music">🎵</button>
@@ -471,25 +432,26 @@
       </div>
     </div>
 
-    <!-- ZONA 2: PALCO CENTRAL (LOGO + SELETOR DE JOGOS + CARTÃO HERO) -->
     <div class="hub-center">
-      <div class="hub-brand-wrap">
-        <span class="brand-logo">NEON GAMES</span>
+      <!-- FAIXA DE PROGRESSO (NÍVEL + XP + MOEDAS SHARDS) -->
+      <div class="status-strip">
+        <button class="level-chip" id="btn-hub-level" type="button" title="Level & Trophies">
+          <span class="level-chip-txt" id="hub-prog-lvl">⚡ LV 1</span>
+          <div class="mini-xp"><div class="mini-xp-fill" id="hub-xp-fill"></div></div>
+        </button>
+        <button class="shards-chip" id="btn-hub-shop" type="button" title="Shards & Rewards">
+          <span id="hub-prog-shards">💎 100</span>
+          <span class="shards-plus">+</span>
+        </button>
       </div>
 
-      <div class="games-strip-wrap">
-        <div class="games-strip" id="games-strip"></div>
-      </div>
+      <!-- PÍLULAS DE SELEÇÃO DOS 5 JOGOS -->
+      <div class="games-strip" id="games-strip"></div>
 
+      <!-- CARTÃO CENTRAL CLEAN DO JOGO SELECIONADO -->
       <div class="hero-card" id="hero-card">
-        <div class="hero-header-row">
-          <button class="nav-arrow" id="btn-prev-game" type="button" aria-label="Previous">‹</button>
-          <div class="hero-title-group">
-            <h1 class="hero-title" id="sel-title">NEON PIANO</h1>
-            <p class="hero-desc" id="sel-desc">Toque nas teclas neon no ritmo da música eletrônica!</p>
-          </div>
-          <button class="nav-arrow" id="btn-next-game" type="button" aria-label="Next">›</button>
-        </div>
+        <h1 class="hero-title" id="sel-title">NEON PIANO</h1>
+        <p class="hero-desc" id="sel-desc">Toque nas teclas neon no ritmo da música eletrônica!</p>
 
         <div class="hero-stats">
           <span>🏆 <span data-i18n="best_score">RECORDE</span>: <strong id="sel-best">0</strong></span>
@@ -498,8 +460,8 @@
         </div>
 
         <div class="primary-actions">
-          <button class="btn-play" id="btn-play-selected" type="button">▶ <span data-i18n="play">JOGAR</span></button>
-          <button class="btn-2p" id="btn-2p-selected" type="button">👥 <span data-i18n="play_2p">2P</span></button>
+          <button class="btn-play" id="btn-play-selected" type="button" data-i18n="play">JOGAR SOLO</button>
+          <button class="btn-2p" id="btn-2p-selected" type="button">👥 <span data-i18n="play_2p">2 JOGADORES</span></button>
         </div>
 
         <div class="resume-row" id="resume-row" style="display:none;">
@@ -508,7 +470,7 @@
       </div>
     </div>
 
-    <!-- ZONA 3: DOCK INFERIOR ESTILO SUBWAY SURFERS (SEMPRE VISÍVEL) -->
+    <!-- DOCK INFERIOR ESTILO SUBWAY SURFERS (LOJA E DESBLOQUEÁVEIS EM DESTAQUE) -->
     <nav class="hub-dock" aria-label="Menu Principal">
       <button class="dock-btn" id="dock-daily" type="button">
         <span class="dock-badge" id="hub-prog-dot"></span>
@@ -2898,10 +2860,7 @@
         const hasSave = !!store.saves[gid];
         const resRow = document.getElementById('resume-row');
         if (resRow) resRow.style.display = hasSave ? 'flex' : 'none';
-        const activePill = document.querySelector('.game-pill.selected');
-        if (activePill && activePill.scrollIntoView) {
-          try { activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
-        }
+
       }
 
       function launchGame(gid, useSaved) {
@@ -3483,16 +3442,6 @@
       }
 
       // Event Listeners dos Botões do Hub, Dock Inferior e HUD
-      function stepSelectedGame(delta) {
-        const idx = (GAME_IDS.indexOf(store.selectedGame) + delta + GAME_IDS.length) % GAME_IDS.length;
-        store.selectedGame = GAME_IDS[idx];
-        saveStore();
-        playUiClick(delta > 0 ? 640 : 560);
-        renderGamesStrip();
-        updateHeroCard();
-      }
-      document.getElementById('btn-prev-game').addEventListener('click', () => stepSelectedGame(-1));
-      document.getElementById('btn-next-game').addEventListener('click', () => stepSelectedGame(1));
       document.getElementById('btn-play-selected').addEventListener('click', () => launchGame(store.selectedGame, false));
       document.getElementById('btn-2p-selected').addEventListener('click', () => openMultiplayerModal(store.selectedGame));
       document.getElementById('btn-resume-selected').addEventListener('click', () => launchGame(store.selectedGame, true));
@@ -3551,7 +3500,7 @@
       });
       // Bloqueio de scroll exigido pela CrazyGames
       window.addEventListener('wheel', (e) => {
-        if (!e.target.closest('.modal-box') && !e.target.closest('.games-strip')) e.preventDefault();
+        if (!e.target.closest('.modal-box') && appState !== 'HUB') e.preventDefault();
       }, { passive: false });
 
       const skinTrail = [];
